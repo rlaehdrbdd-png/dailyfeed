@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dailyfeed-v2';
+const CACHE_NAME = 'quicknote-v3';
 const ASSETS = [
   './',
   './index.html',
