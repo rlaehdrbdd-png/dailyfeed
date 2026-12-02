@@ -309,7 +309,13 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 .set-chip {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
-  background: var(--surface-2); color: var(--text);
+  background: var(--surface-2); color: var(--text); border: 1px solid transparent;
+}
+.set-chip.active {
+  background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+}
+.prev-dot {
+  font-size: 10.5px; color: var(--text-muted); margin-left: 4px; font-weight: 500;
 }
 .set-chip-del { color: var(--text-muted); font-size: 14px; padding: 0 2px; }
 .set-chip-del:hover { color: var(--err); }
@@ -566,14 +572,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     <div id="searchResults" style="display:none"></div>
     <div id="scopePanel">
       <div class="quick-add-card">
-        <div class="qa-title">번호로 바로 담기</div>
-        <div class="qa-desc">복습할 번호를 입력해 날짜 묶음으로 추가합니다 (예: 1~5, 12-16)</div>
+        <div class="qa-title">번호로 빠르게 추가</div>
+        <div class="qa-desc">공부한 테마 번호를 입력하면 체크리스트에 한 번에 추가됩니다 (예: 1~5, 12-16)</div>
         <div class="qa-row">
-          <input type="text" class="qa-date" id="qaDateInput" placeholder="12/02">
           <input type="text" class="qa-range" id="qaRangeInput" placeholder="예: 1~5 또는 10~15, 22">
-          <button class="qa-btn" id="btnQaAdd">담기</button>
+          <button class="qa-btn" id="btnQaAdd">추가</button>
         </div>
-        <div class="set-chips" id="savedSetsChips"></div>
       </div>
 
       <div class="scope-bar">
@@ -805,17 +809,23 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
   function getSubState() {
     const id = getSubData().id;
-    if (!state.bySub[id]) state.bySub[id] = { rec: {}, sets: [] };
-    if (!Array.isArray(state.bySub[id].sets)) state.bySub[id].sets = [];
-    if (!state.bySub[id].rec) state.bySub[id].rec = {};
-    return state.bySub[id];
+    if (!state.bySub[id]) state.bySub[id] = { rec: {}, scope: [] };
+    const ss = state.bySub[id];
+    if (!ss.rec) ss.rec = {};
+    // Seamless migration from legacy dated sets -> single scope array
+    if (!Array.isArray(ss.scope)) {
+      const merged = new Set();
+      if (Array.isArray(ss.sets)) {
+        ss.sets.forEach(st => (st.themes || []).forEach(ti => merged.add(ti)));
+      }
+      ss.scope = Array.from(merged).sort((a, b) => a - b);
+      delete ss.sets;
+    }
+    return ss;
   }
 
   function getCumulThemeSet() {
-    const ss = getSubState();
-    const s = new Set();
-    ss.sets.forEach(st => (st.themes || []).forEach(ti => s.add(ti)));
-    return s;
+    return new Set(getSubState().scope);
   }
 
   function getRec(id) {
@@ -864,22 +874,13 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     return Array.from(out).sort((a, b) => a - b);
   }
 
-  function addThemesToSet(label, themeIndices) {
+  function addThemesToScope(themeIndices) {
     if (!themeIndices.length) { showToast('유효한 번호가 없습니다'); return false; }
-    const cleanLabel = (label || todayLabel()).trim() || todayLabel();
     const ss = getSubState();
-    let existing = ss.sets.find(st => st.label === cleanLabel);
-    if (existing) {
-      const merged = new Set([...existing.themes, ...themeIndices]);
-      existing.themes = Array.from(merged).sort((a, b) => a - b);
-    } else {
-      ss.sets.unshift({ label: cleanLabel, themes: themeIndices });
-    }
+    const merged = new Set([...ss.scope, ...themeIndices]);
+    ss.scope = Array.from(merged).sort((a, b) => a - b);
     saveState();
-    activePill = 'set:' + cleanLabel;
-    focusIdx = 0;
-    sessionAnswers = {};
-    showToast(`[${cleanLabel}] ${themeIndices.length}개 추가됨`);
+    showToast(`${themeIndices.length}개 테마 추가됨`);
     return true;
   }
 
@@ -919,11 +920,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     if (activePill === 'custom' && Array.isArray(customIds)) {
       const cset = new Set(customIds);
       list = sub.items.filter(it => cset.has(it.id));
-    } else if (activePill.startsWith('set:')) {
-      const lbl = activePill.slice(4);
-      const found = ss.sets.find(st => st.label === lbl);
-      const tset = new Set(found ? found.themes : []);
-      list = sub.items.filter(it => tset.has(it.ti));
+    } else if (activePill === 'unseen') {
+      list = sub.items.filter(it => {
+        if (!cumul.has(it.ti)) return false;
+        const r = ss.rec[it.id];
+        return !r || (r.r === 0 && r.w === 0);
+      });
     } else if (activePill === 'wrong1') {
       list = sub.items.filter(it => getRec(it.id).w >= 1);
     } else if (activePill === 'wrong2') {
@@ -940,7 +942,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       list = sub.items.filter(it => cumul.has(it.ti));
     }
 
-    if (activePill === 'cumul' || activePill.startsWith('set:')) {
+    if (activePill === 'cumul' || activePill === 'unseen') {
       if (state.settings.grades.length) {
         const gset = new Set(state.settings.grades);
         list = list.filter(it => gset.has(it.g));
@@ -949,7 +951,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       if (state.settings.minWrong > 0) list = list.filter(it => getRec(it.id).w >= state.settings.minWrong);
     }
 
-    if (state.settings.hideMaster && activePill !== 'wrong1' && activePill !== 'wrong2' && activePill !== 'unc' && activePill !== 'saved') {
+    if (state.settings.hideMaster && activePill !== 'wrong1' && activePill !== 'wrong2' && activePill !== 'unc' && activePill !== 'saved' && activePill !== 'unseen') {
       list = list.filter(it => !isMastered(it.id));
     }
 
@@ -971,11 +973,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     const ss = getSubState();
     const cumul = getCumulThemeSet();
 
-    let cntCumul = 0, cntW1 = 0, cntW2 = 0, cntUnc = 0, cntSaved = 0, cntSA = 0, cntSB = 0;
+    let cntCumul = 0, cntUnseen = 0, cntW1 = 0, cntW2 = 0, cntUnc = 0, cntSaved = 0, cntSA = 0, cntSB = 0;
     sub.items.forEach(it => {
       const r = ss.rec[it.id];
       const inCumul = cumul.has(it.ti);
       if (inCumul && (!state.settings.hideMaster || !isMastered(it.id))) cntCumul++;
+      if (inCumul && (!r || (r.r === 0 && r.w === 0))) cntUnseen++;
       if (r && r.w >= 1) cntW1++;
       if (r && r.w >= 2) cntW2++;
       if (r && r.u === 1) cntUnc++;
@@ -985,21 +988,15 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     });
 
     const pills = [
-      { id: 'cumul', label: '누적', cnt: cntCumul },
-    ];
-    ss.sets.forEach(st => {
-      const tset = new Set(st.themes);
-      const cnt = sub.items.filter(it => tset.has(it.ti) && (!state.settings.hideMaster || !isMastered(it.id))).length;
-      pills.push({ id: 'set:' + st.label, label: st.label, cnt });
-    });
-    pills.push(
+      { id: 'cumul', label: '남은 문제', cnt: cntCumul },
+      { id: 'unseen', label: '미풀이', cnt: cntUnseen },
       { id: 'wrong1', label: '오답', cnt: cntW1 },
       { id: 'wrong2', label: '반복오답', cnt: cntW2 },
       { id: 'unc', label: '애매함', cnt: cntUnc },
       { id: 'saved', label: '저장', cnt: cntSaved },
       { id: 'sa', label: '핵심', cnt: cntSA },
       { id: 'sb', label: '특수', cnt: cntSB }
-    );
+    ];
     if (activePill === 'custom') {
       pills.unshift({ id: 'custom', label: '선택목록', cnt: (customIds || []).length });
     }
@@ -1131,26 +1128,25 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     }
 
     const cumul = getCumulThemeSet();
-    if (!cumul.size && (activePill === 'cumul' || activePill === 'sa' || activePill === 'sb')) {
+    if (!cumul.size && (activePill === 'cumul' || activePill === 'unseen' || activePill === 'sa' || activePill === 'sb')) {
       box.innerHTML = `
         <div class="quick-add-card">
-          <div class="qa-title">복습할 범위 담기</div>
-          <div class="qa-desc">전체 ${sub.themes.length}개 중 복습할 번호만 입력하면 해당 범위만 표시됩니다.</div>
+          <div class="qa-title">공부한 범위 담기</div>
+          <div class="qa-desc">전체 ${sub.themes.length}개 중 공부한 번호를 입력하거나 목록에서 체크하면 바로 복습할 수 있습니다.</div>
           <div class="qa-row">
-            <input type="text" class="qa-date" id="homeDateIn" value="${todayLabel()}">
             <input type="text" class="qa-range" id="homeRangeIn" placeholder="예: 1~5 또는 12~18">
-            <button class="qa-btn" id="btnHomeQuickAdd">담기</button>
+            <button class="qa-btn" id="btnHomeQuickAdd">추가</button>
           </div>
           <div style="margin-top:10px;text-align:right">
-            <button class="btn-sm" id="btnHomeGoExplore">목록에서 직접 선택 →</button>
+            <button class="btn-sm" id="btnHomeGoExplore">목록에서 체크하기 →</button>
           </div>
         </div>
       `;
       document.getElementById('btnHomeQuickAdd').onclick = () => {
-        const lbl = document.getElementById('homeDateIn').value;
         const rng = document.getElementById('homeRangeIn').value;
         const idxs = parseThemeRange(rng, sub.themes.length);
-        if (addThemesToSet(lbl, idxs)) {
+        if (addThemesToScope(idxs)) {
+          activePill = 'cumul';
           computeFilteredList();
           renderPills();
           renderFeed();
@@ -1406,14 +1402,10 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   document.getElementById('sheetBackdrop').onclick = () => document.getElementById('sheetBackdrop').classList.remove('open');
   document.getElementById('btnSheetClose').onclick = () => document.getElementById('sheetBackdrop').classList.remove('open');
 
-  // EXPLORE / RANGE
+  // EXPLORE / RANGE (Single live progress checklist)
   function renderExplore() {
     const sub = getSubData();
-    const qaDate = document.getElementById('qaDateInput');
-    if (!qaDate.value) qaDate.value = todayLabel();
-
     if (!sub.ready) {
-      document.getElementById('savedSetsChips').innerHTML = '';
       document.getElementById('partsAccordion').innerHTML = `<div class="empty-box">${sub.label} 채널 준비 중입니다.</div>`;
       return;
     }
@@ -1424,39 +1416,14 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       themeItemCounts[it.ti] = (themeItemCounts[it.ti] || 0) + 1;
     });
 
-    function renderSetChips() {
-      const chipsBox = document.getElementById('savedSetsChips');
-      chipsBox.innerHTML = ss.sets.map((st, idx) => `
-        <span class="set-chip">
-          <button data-jump-set="${esc(st.label)}" style="font-size:12px;font-weight:600">${esc(st.label)} (${st.themes.length})</button>
-          <button class="set-chip-del" data-del-set="${idx}" aria-label="삭제">×</button>
-        </span>
-      `).join('');
-
-      chipsBox.querySelectorAll('[data-jump-set]').forEach(btn => {
-        btn.onclick = () => {
-          activePill = 'set:' + btn.dataset.jumpSet;
-          focusIdx = 0; sessionAnswers = {}; switchTab('feed');
-        };
-      });
-      chipsBox.querySelectorAll('[data-del-set]').forEach(btn => {
-        btn.onclick = () => {
-          const idx = Number(btn.dataset.delSet);
-          const removed = ss.sets.splice(idx, 1)[0];
-          if (removed && activePill === 'set:' + removed.label) activePill = 'cumul';
-          saveState(); renderExplore(); renderPills(); showToast('묶음 삭제됨');
-        };
-      });
-    }
-
     function updateScopeUI() {
-      const cumulNow = getCumulThemeSet();
+      const scopeSet = getCumulThemeSet();
       let totalItems = 0;
-      cumulNow.forEach(ti => { totalItems += (themeItemCounts[ti] || 0); });
-      document.getElementById('scopeSummary').textContent = `담긴 범위: ${cumulNow.size}테마 (${totalItems}문항)`;
+      scopeSet.forEach(ti => { totalItems += (themeItemCounts[ti] || 0); });
+      document.getElementById('scopeSummary').textContent = `담긴 범위: ${scopeSet.size}테마 (${totalItems}문항)`;
       sub.parts.forEach((p, pi) => {
         const pThemes = sub.themes.filter(t => t.p === pi);
-        const checkedCnt = pThemes.filter(t => cumulNow.has(t.id)).length;
+        const checkedCnt = pThemes.filter(t => scopeSet.has(t.id)).length;
         const badge = document.querySelector(`[data-part-badge="${pi}"]`);
         if (badge) {
           badge.textContent = checkedCnt ? `${checkedCnt}/${pThemes.length} 담김` : `${pThemes.length}테마`;
@@ -1468,15 +1435,14 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
           tbtn.textContent = checkedCnt === pThemes.length ? '이 파트 전체 빼기' : `이 파트 전체 담기 (${pItemCnt}문항)`;
         }
       });
-      renderSetChips();
     }
 
-    const cumul = getCumulThemeSet();
+    const scopeSet = getCumulThemeSet();
     const acc = document.getElementById('partsAccordion');
     acc.innerHTML = sub.parts.map((p, pi) => {
       const pThemes = sub.themes.filter(t => t.p === pi);
       const pItemCnt = pThemes.reduce((a, t) => a + (themeItemCounts[t.id] || 0), 0);
-      const checkedCnt = pThemes.filter(t => cumul.has(t.id)).length;
+      const checkedCnt = pThemes.filter(t => scopeSet.has(t.id)).length;
       const isOpen = openParts.has(pi);
       return `
         <div class="part-group ${isOpen ? 'open' : ''}" data-pi="${pi}">
@@ -1492,13 +1458,13 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
           </div>
           <div class="theme-list">
             <div class="part-sub-bar">
-              <span>체크하면 바로 담기고, 끄면 빠집니다</span>
+              <span>체크하면 바로 담기고 끄면 빠집니다</span>
               <button class="btn-sm" data-part-toggle="${pi}" style="padding:3px 8px;font-size:11px">${checkedCnt === pThemes.length ? '이 파트 전체 빼기' : `이 파트 전체 담기 (${pItemCnt}문항)`}</button>
             </div>
             ${pThemes.map(t => `
               <div class="theme-row">
                 <label class="theme-chk-wrap">
-                  <input type="checkbox" class="theme-chk" data-ti="${t.id}" ${cumul.has(t.id) ? 'checked' : ''}>
+                  <input type="checkbox" class="theme-chk" data-ti="${t.id}" ${scopeSet.has(t.id) ? 'checked' : ''}>
                   <span class="theme-name">${t.no}. ${esc(t.t)}</span>
                 </label>
                 <span class="theme-cnt">${themeItemCounts[t.id] || 0}문항</span>
@@ -1510,25 +1476,6 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     }).join('');
 
     updateScopeUI();
-
-    function addOneThemeLive(ti) {
-      const lbl = (document.getElementById('qaDateInput').value || todayLabel()).trim() || todayLabel();
-      let existing = ss.sets.find(st => st.label === lbl);
-      if (existing) {
-        if (!existing.themes.includes(ti)) {
-          existing.themes.push(ti);
-          existing.themes.sort((a, b) => a - b);
-        }
-      } else {
-        ss.sets.unshift({ label: lbl, themes: [ti] });
-      }
-    }
-
-    function removeOneThemeLive(ti) {
-      ss.sets.forEach(st => { st.themes = (st.themes || []).filter(id => id !== ti); });
-      ss.sets = ss.sets.filter(st => st.themes && st.themes.length > 0);
-      if (activePill.startsWith('set:') && !ss.sets.some(st => 'set:' + st.label === activePill)) activePill = 'cumul';
-    }
 
     acc.querySelectorAll('.part-hdr').forEach(hdr => {
       hdr.onclick = () => {
@@ -1543,14 +1490,14 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
         e.stopPropagation();
         const pi = Number(btn.dataset.partToggle);
         const pThemes = sub.themes.filter(t => t.p === pi).map(t => t.id);
-        const cumulNow = getCumulThemeSet();
-        const allIn = pThemes.every(id => cumulNow.has(id));
-        pThemes.forEach(id => allIn ? removeOneThemeLive(id) : addOneThemeLive(id));
+        const cur = new Set(ss.scope);
+        const allIn = pThemes.every(id => cur.has(id));
+        pThemes.forEach(id => allIn ? cur.delete(id) : cur.add(id));
+        ss.scope = Array.from(cur).sort((a, b) => a - b);
         saveState();
         const grp = btn.closest('.part-group');
-        const nextCumul = getCumulThemeSet();
         grp.querySelectorAll('.theme-chk').forEach(chk => {
-          chk.checked = nextCumul.has(Number(chk.dataset.ti));
+          chk.checked = cur.has(Number(chk.dataset.ti));
         });
         updateScopeUI();
         renderPills();
@@ -1559,8 +1506,9 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     acc.querySelectorAll('.theme-chk').forEach(chk => {
       chk.onchange = () => {
         const ti = Number(chk.dataset.ti);
-        if (chk.checked) addOneThemeLive(ti);
-        else removeOneThemeLive(ti);
+        const cur = new Set(ss.scope);
+        if (chk.checked) cur.add(ti); else cur.delete(ti);
+        ss.scope = Array.from(cur).sort((a, b) => a - b);
         saveState();
         updateScopeUI();
         renderPills();
@@ -1571,12 +1519,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   document.getElementById('btnQaAdd').onclick = () => {
     const sub = getSubData();
     if (!sub.ready) return;
-    const lbl = document.getElementById('qaDateInput').value;
     const rng = document.getElementById('qaRangeInput').value;
     const idxs = parseThemeRange(rng, sub.themes.length);
-    if (addThemesToSet(lbl, idxs)) {
+    if (addThemesToScope(idxs)) {
       document.getElementById('qaRangeInput').value = '';
-      switchTab('feed');
+      renderExplore();
+      renderPills();
     }
   };
   document.getElementById('btnDraftSave').onclick = () => {
@@ -1886,7 +1834,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   document.getElementById('btnResetAll').onclick = () => {
     const sub = getSubData();
     if (!confirm(`${sub.label} 채널의 담은 범위와 기록을 초기화할까요?`)) return;
-    state.bySub[sub.id] = { rec: {}, sets: [] };
+    state.bySub[sub.id] = { rec: {}, scope: [] };
     sessionAnswers = {};
     activePill = 'cumul';
     saveState(); renderPills(); renderProfile();
