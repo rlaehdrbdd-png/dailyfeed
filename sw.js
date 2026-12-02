@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quicknote-v6';
+const CACHE_NAME = 'quicknote-v7';
 const ASSETS = [
   './',
   './index.html',

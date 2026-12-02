@@ -577,10 +577,9 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       </div>
 
       <div class="scope-bar">
-        <span id="scopeSummary">선택: 0개</span>
+        <span id="scopeSummary">담긴 범위: 0테마 (0문항)</span>
         <div style="display:flex;gap:6px">
-          <button class="btn-sm" id="btnDraftClear">해제</button>
-          <button class="btn-sm primary" id="btnDraftSave">묶음에 담기</button>
+          <button class="btn-sm primary" id="btnDraftSave">바로 복습</button>
         </div>
       </div>
       <div id="partsAccordion"></div>
@@ -1420,60 +1419,64 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     }
 
     const ss = getSubState();
-    const chipsBox = document.getElementById('savedSetsChips');
-    chipsBox.innerHTML = ss.sets.map((st, idx) => `
-      <span class="set-chip">
-        <button data-jump-set="${esc(st.label)}" style="font-size:12px;font-weight:600">${esc(st.label)} (${st.themes.length})</button>
-        <button class="set-chip-del" data-del-set="${idx}" aria-label="삭제">×</button>
-      </span>
-    `).join('');
-
-    chipsBox.querySelectorAll('[data-jump-set]').forEach(btn => {
-      btn.onclick = () => {
-        activePill = 'set:' + btn.dataset.jumpSet;
-        focusIdx = 0; sessionAnswers = {}; switchTab('feed');
-      };
-    });
-    chipsBox.querySelectorAll('[data-del-set]').forEach(btn => {
-      btn.onclick = () => {
-        const idx = Number(btn.dataset.delSet);
-        const removed = ss.sets.splice(idx, 1)[0];
-        if (removed && activePill === 'set:' + removed.label) activePill = 'cumul';
-        saveState(); renderExplore(); renderPills(); showToast('묶음 삭제됨');
-      };
-    });
-
-    const cumul = getCumulThemeSet();
     const themeItemCounts = {};
     sub.items.forEach(it => {
       themeItemCounts[it.ti] = (themeItemCounts[it.ti] || 0) + 1;
     });
 
+    function renderSetChips() {
+      const chipsBox = document.getElementById('savedSetsChips');
+      chipsBox.innerHTML = ss.sets.map((st, idx) => `
+        <span class="set-chip">
+          <button data-jump-set="${esc(st.label)}" style="font-size:12px;font-weight:600">${esc(st.label)} (${st.themes.length})</button>
+          <button class="set-chip-del" data-del-set="${idx}" aria-label="삭제">×</button>
+        </span>
+      `).join('');
+
+      chipsBox.querySelectorAll('[data-jump-set]').forEach(btn => {
+        btn.onclick = () => {
+          activePill = 'set:' + btn.dataset.jumpSet;
+          focusIdx = 0; sessionAnswers = {}; switchTab('feed');
+        };
+      });
+      chipsBox.querySelectorAll('[data-del-set]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.delSet);
+          const removed = ss.sets.splice(idx, 1)[0];
+          if (removed && activePill === 'set:' + removed.label) activePill = 'cumul';
+          saveState(); renderExplore(); renderPills(); showToast('묶음 삭제됨');
+        };
+      });
+    }
+
     function updateScopeUI() {
-      let draftItems = 0;
-      draftThemeIds.forEach(ti => { draftItems += (themeItemCounts[ti] || 0); });
-      document.getElementById('scopeSummary').textContent = `선택: ${draftThemeIds.size}테마 (${draftItems}문항)`;
+      const cumulNow = getCumulThemeSet();
+      let totalItems = 0;
+      cumulNow.forEach(ti => { totalItems += (themeItemCounts[ti] || 0); });
+      document.getElementById('scopeSummary').textContent = `담긴 범위: ${cumulNow.size}테마 (${totalItems}문항)`;
       sub.parts.forEach((p, pi) => {
         const pThemes = sub.themes.filter(t => t.p === pi);
-        const draftedCnt = pThemes.filter(t => draftThemeIds.has(t.id)).length;
+        const checkedCnt = pThemes.filter(t => cumulNow.has(t.id)).length;
         const badge = document.querySelector(`[data-part-badge="${pi}"]`);
         if (badge) {
-          badge.textContent = draftedCnt ? `${draftedCnt}/${pThemes.length} 선택` : `${pThemes.length}테마`;
-          badge.style.color = draftedCnt ? 'var(--accent)' : 'var(--text-muted)';
+          badge.textContent = checkedCnt ? `${checkedCnt}/${pThemes.length} 담김` : `${pThemes.length}테마`;
+          badge.style.color = checkedCnt ? 'var(--accent)' : 'var(--text-muted)';
         }
         const tbtn = document.querySelector(`[data-part-toggle="${pi}"]`);
         if (tbtn) {
           const pItemCnt = pThemes.reduce((a, t) => a + (themeItemCounts[t.id] || 0), 0);
-          tbtn.textContent = draftedCnt === pThemes.length ? '이 파트 전체 해제' : `이 파트 전체 선택 (${pItemCnt}문항)`;
+          tbtn.textContent = checkedCnt === pThemes.length ? '이 파트 전체 빼기' : `이 파트 전체 담기 (${pItemCnt}문항)`;
         }
       });
+      renderSetChips();
     }
 
+    const cumul = getCumulThemeSet();
     const acc = document.getElementById('partsAccordion');
     acc.innerHTML = sub.parts.map((p, pi) => {
       const pThemes = sub.themes.filter(t => t.p === pi);
       const pItemCnt = pThemes.reduce((a, t) => a + (themeItemCounts[t.id] || 0), 0);
-      const draftedCnt = pThemes.filter(t => draftThemeIds.has(t.id)).length;
+      const checkedCnt = pThemes.filter(t => cumul.has(t.id)).length;
       const isOpen = openParts.has(pi);
       return `
         <div class="part-group ${isOpen ? 'open' : ''}" data-pi="${pi}">
@@ -1483,22 +1486,21 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-              <span data-part-badge="${pi}" style="font-size:11.5px;color:${draftedCnt ? 'var(--accent)' : 'var(--text-muted)'}">${draftedCnt ? draftedCnt + '/' + pThemes.length + ' 선택' : pThemes.length + '테마'}</span>
+              <span data-part-badge="${pi}" style="font-size:11.5px;color:${checkedCnt ? 'var(--accent)' : 'var(--text-muted)'}">${checkedCnt ? checkedCnt + '/' + pThemes.length + ' 담김' : pThemes.length + '테마'}</span>
               <span class="part-chev">▾</span>
             </div>
           </div>
           <div class="theme-list">
             <div class="part-sub-bar">
-              <span>원하는 세부 테마만 체크하세요</span>
-              <button class="btn-sm" data-part-toggle="${pi}" style="padding:3px 8px;font-size:11px">${draftedCnt === pThemes.length ? '이 파트 전체 해제' : `이 파트 전체 선택 (${pItemCnt}문항)`}</button>
+              <span>체크하면 바로 담기고, 끄면 빠집니다</span>
+              <button class="btn-sm" data-part-toggle="${pi}" style="padding:3px 8px;font-size:11px">${checkedCnt === pThemes.length ? '이 파트 전체 빼기' : `이 파트 전체 담기 (${pItemCnt}문항)`}</button>
             </div>
             ${pThemes.map(t => `
               <div class="theme-row">
                 <label class="theme-chk-wrap">
-                  <input type="checkbox" class="theme-chk" data-ti="${t.id}" ${draftThemeIds.has(t.id) ? 'checked' : ''}>
+                  <input type="checkbox" class="theme-chk" data-ti="${t.id}" ${cumul.has(t.id) ? 'checked' : ''}>
                   <span class="theme-name">${t.no}. ${esc(t.t)}</span>
                 </label>
-                ${cumul.has(t.id) ? `<button class="btn-rm-th" data-rm-th="${t.id}">담김 ×</button>` : ''}
                 <span class="theme-cnt">${themeItemCounts[t.id] || 0}문항</span>
               </div>
             `).join('')}
@@ -1508,6 +1510,25 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     }).join('');
 
     updateScopeUI();
+
+    function addOneThemeLive(ti) {
+      const lbl = (document.getElementById('qaDateInput').value || todayLabel()).trim() || todayLabel();
+      let existing = ss.sets.find(st => st.label === lbl);
+      if (existing) {
+        if (!existing.themes.includes(ti)) {
+          existing.themes.push(ti);
+          existing.themes.sort((a, b) => a - b);
+        }
+      } else {
+        ss.sets.unshift({ label: lbl, themes: [ti] });
+      }
+    }
+
+    function removeOneThemeLive(ti) {
+      ss.sets.forEach(st => { st.themes = (st.themes || []).filter(id => id !== ti); });
+      ss.sets = ss.sets.filter(st => st.themes && st.themes.length > 0);
+      if (activePill.startsWith('set:') && !ss.sets.some(st => 'set:' + st.label === activePill)) activePill = 'cumul';
+    }
 
     acc.querySelectorAll('.part-hdr').forEach(hdr => {
       hdr.onclick = () => {
@@ -1522,33 +1543,27 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
         e.stopPropagation();
         const pi = Number(btn.dataset.partToggle);
         const pThemes = sub.themes.filter(t => t.p === pi).map(t => t.id);
-        const allIn = pThemes.every(id => draftThemeIds.has(id));
-        pThemes.forEach(id => allIn ? draftThemeIds.delete(id) : draftThemeIds.add(id));
+        const cumulNow = getCumulThemeSet();
+        const allIn = pThemes.every(id => cumulNow.has(id));
+        pThemes.forEach(id => allIn ? removeOneThemeLive(id) : addOneThemeLive(id));
+        saveState();
         const grp = btn.closest('.part-group');
+        const nextCumul = getCumulThemeSet();
         grp.querySelectorAll('.theme-chk').forEach(chk => {
-          chk.checked = draftThemeIds.has(Number(chk.dataset.ti));
+          chk.checked = nextCumul.has(Number(chk.dataset.ti));
         });
         updateScopeUI();
+        renderPills();
       };
     });
     acc.querySelectorAll('.theme-chk').forEach(chk => {
       chk.onchange = () => {
         const ti = Number(chk.dataset.ti);
-        if (chk.checked) draftThemeIds.add(ti); else draftThemeIds.delete(ti);
-        updateScopeUI();
-      };
-    });
-    acc.querySelectorAll('[data-rm-th]').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        const ti = Number(btn.dataset.rmTh);
-        ss.sets.forEach(st => { st.themes = (st.themes || []).filter(id => id !== ti); });
-        ss.sets = ss.sets.filter(st => st.themes && st.themes.length > 0);
-        if (activePill.startsWith('set:') && !ss.sets.some(st => 'set:' + st.label === activePill)) activePill = 'cumul';
+        if (chk.checked) addOneThemeLive(ti);
+        else removeOneThemeLive(ti);
         saveState();
-        renderExplore();
+        updateScopeUI();
         renderPills();
-        showToast('담긴 범위에서 제거됨');
       };
     });
   }
@@ -1564,13 +1579,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       switchTab('feed');
     }
   };
-  document.getElementById('btnDraftClear').onclick = () => { draftThemeIds.clear(); renderExplore(); };
   document.getElementById('btnDraftSave').onclick = () => {
-    if (!draftThemeIds.size) { showToast('먼저 테마를 체크해 주세요'); return; }
-    const lbl = document.getElementById('qaDateInput').value || todayLabel();
-    const idxs = Array.from(draftThemeIds).sort((a, b) => a - b);
-    draftThemeIds.clear();
-    if (addThemesToSet(lbl, idxs)) switchTab('feed');
+    if (!getCumulThemeSet().size) { showToast('먼저 복습할 테마를 체크해 주세요'); return; }
+    activePill = 'cumul';
+    focusIdx = 0;
+    sessionAnswers = {};
+    switchTab('feed');
   };
 
   // Search
