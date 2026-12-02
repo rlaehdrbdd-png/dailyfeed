@@ -1,0 +1,10 @@
+*
+!/.gitignore
+!/index.html
+!/data.js
+!/manifest.json
+!/sw.js
+!/icon.svg
+
+# Local build script
+/build_ox_app.py
