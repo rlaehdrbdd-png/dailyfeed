@@ -78,34 +78,52 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 14px; z-index: 40;
 }
+.brand-wrap { position: relative; display: flex; align-items: center; gap: 6px; }
 .brand-logo {
   font-family: "Georgia", "Times New Roman", serif;
   font-style: italic;
   font-weight: 700;
-  font-size: 22px;
+  font-size: 21px;
   letter-spacing: -0.5px;
   user-select: none;
   display: flex; align-items: center; gap: 6px;
 }
-.brand-dot {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--ring); display: inline-block;
+.ch-pill {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
+  font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 99px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--text);
+  display: inline-flex; align-items: center; gap: 3px;
 }
-.hdr-actions { display: flex; align-items: center; gap: 14px; }
+.ch-menu {
+  position: absolute; top: 38px; left: 0;
+  min-width: 170px; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+  padding: 6px; z-index: 55; display: none;
+}
+.ch-menu.open { display: block; }
+.ch-opt {
+  width: 100%; text-align: left; padding: 9px 10px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; font-weight: 600;
+}
+.ch-opt:hover { background: var(--bg-card); }
+.ch-opt.active { color: var(--accent); background: var(--bg-card); }
+.ch-opt .ch-tag { font-size: 11px; font-weight: 500; color: var(--text-sub); }
+
+.hdr-actions { display: flex; align-items: center; gap: 12px; }
 .icon-btn {
   width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 50%; position: relative; color: var(--text);
 }
 .icon-btn:active { opacity: 0.55; transform: scale(0.94); }
-.icon-btn.active { color: var(--accent); }
-.dot-badge {
-  position: absolute; top: 4px; right: 4px;
-  width: 7px; height: 7px; border-radius: 50%; background: #ff3040;
-}
 
 /* Stories Bar */
 .stories-wrap {
-  display: flex; gap: 12px; overflow-x: auto; padding: 10px 12px 9px;
+  display: flex; gap: 11px; overflow-x: auto; padding: 10px 12px 9px;
   border-bottom: 1px solid var(--border-soft);
   scrollbar-width: none;
 }
@@ -155,6 +173,39 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 }
 .chip-mini.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 
+/* Quick Add Card (for empty home & Explore) */
+.quick-add-card {
+  margin: 12px; padding: 14px;
+  border: 1px solid var(--border-soft); border-radius: 12px;
+  background: var(--bg-card);
+}
+.qa-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.qa-desc { font-size: 12px; color: var(--text-sub); margin-bottom: 10px; }
+.qa-row { display: flex; gap: 6px; align-items: center; }
+.qa-date {
+  width: 72px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); padding: 0 8px; font-size: 12.5px; font-weight: 600; text-align: center;
+}
+.qa-range {
+  flex: 1; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); padding: 0 10px; font-size: 13px; outline: none;
+}
+.qa-btn {
+  height: 36px; padding: 0 13px; border-radius: 8px;
+  background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 600;
+  white-space: nowrap;
+}
+.set-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+}
+.set-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.set-chip-del { color: var(--text-muted); font-size: 13px; padding: 0 2px; }
+.set-chip-del:hover { color: var(--err); }
+
 /* Post Card (Instagram Style) */
 .post-card {
   border-bottom: 1px solid var(--border-soft);
@@ -165,7 +216,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px 8px;
 }
-.post-author { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.post-author { display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer; }
 .post-ava {
   width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
   background: var(--bg-card); border: 1px solid var(--border);
@@ -185,7 +236,6 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 }
 .post-more { color: var(--text-sub); padding: 4px 6px; font-size: 16px; }
 
-/* Post Content Card (Quote/Threads Style) */
 .post-media {
   margin: 0 12px;
   padding: 20px 18px 16px;
@@ -210,7 +260,6 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 .post-tag { color: var(--text-muted); }
 .post-tag.hi { color: var(--accent); opacity: 0.85; }
 
-/* Action Row (Instagram Icons -> O / X / Table / Bookmark) */
 .post-actions {
   display: flex; align-items: center; justify-content: space-between;
   padding: 9px 12px 4px;
@@ -222,13 +271,10 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   color: var(--text); transition: transform 0.1s, background 0.12s;
 }
 .act-btn:active { transform: scale(0.88); }
-.act-btn.ox-o.picked-ok { color: var(--ok); background: var(--ok-bg); }
-.act-btn.ox-o.picked-err { color: var(--err); background: var(--err-bg); }
-.act-btn.ox-x.picked-ok { color: var(--ok); background: var(--ok-bg); }
-.act-btn.ox-x.picked-err { color: var(--err); background: var(--err-bg); }
+.act-btn.ox-o.picked-ok, .act-btn.ox-x.picked-ok { color: var(--ok); background: var(--ok-bg); }
+.act-btn.ox-o.picked-err, .act-btn.ox-x.picked-err { color: var(--err); background: var(--err-bg); }
 .act-btn.saved { color: var(--text); }
 
-/* Likes / Result / Comment Area */
 .post-foot { padding: 2px 14px 0; }
 .post-status {
   font-size: 12.5px; font-weight: 600; color: var(--text-sub);
@@ -246,16 +292,11 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   font-size: 12px; color: var(--text-sub);
 }
 .post-links button { font-size: 12px; color: var(--text-sub); }
-.post-links button:hover { color: var(--text); }
-
-.memo-row {
-  margin-top: 6px; display: flex; align-items: center; gap: 6px;
-}
+.memo-row { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
 .memo-input {
   flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border-soft);
   padding: 4px 2px; font-size: 12.5px; color: var(--text); outline: none;
 }
-.memo-input:focus { border-bottom-color: var(--text-sub); }
 .memo-save { font-size: 12px; font-weight: 600; color: var(--accent); padding: 4px 6px; }
 .memo-chip {
   margin-top: 4px; font-size: 12px; color: var(--text-sub);
@@ -263,7 +304,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   display: inline-block;
 }
 
-/* Focus (Reels/Card) Mode */
+/* Focus Mode */
 .focus-wrap {
   padding: 8px 12px 16px;
   display: flex; flex-direction: column; min-height: calc(100dvh - var(--hdr-h) - var(--nav-h) - 115px);
@@ -275,38 +316,32 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 }
 .focus-card .post-media { margin: 0 10px; min-height: 185px; justify-content: center; }
 .focus-card .post-text { font-size: 16px; line-height: 1.68; }
-.focus-pad {
-  margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-}
+.focus-pad { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .big-ox {
   height: 52px; border-radius: 12px; font-size: 20px; font-weight: 700;
   border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text);
-  display: flex; align-items: center; justify-content: center; gap: 6px;
+  display: flex; align-items: center; justify-content: center;
 }
 .big-ox:active { transform: scale(0.97); }
 .big-ox.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
 .big-ox.err { border-color: var(--err); background: var(--err-bg); color: var(--err); }
-.focus-nav {
-  margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
+.focus-nav { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .nav-pill {
   flex: 1; height: 42px; border-radius: 10px; font-size: 13px; font-weight: 600;
   border: 1px solid var(--border); background: var(--bg); color: var(--text);
 }
 .nav-pill.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-/* Load more */
 .load-more-wrap { padding: 16px; text-align: center; }
 .load-more-btn {
   padding: 9px 22px; border-radius: 99px; font-size: 13px; font-weight: 600;
   border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
 }
 
-/* Views */
 .view { display: none; }
 .view.active { display: block; }
 
-/* Explore / Scope View */
+/* Explore / Scope */
 .search-box {
   padding: 10px 12px; border-bottom: 1px solid var(--border-soft);
   display: flex; gap: 8px; align-items: center; background: var(--bg);
@@ -319,7 +354,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 .scope-bar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 8px 12px; background: var(--bg-elev); border-bottom: 1px solid var(--border-soft);
-  font-size: 12px;
+  font-size: 12px; gap: 8px;
 }
 .btn-sm {
   padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
@@ -331,10 +366,10 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 14px; font-weight: 600; font-size: 13.5px; cursor: pointer;
 }
-.part-hdr-left { display: flex; align-items: center; gap: 8px; }
+.part-hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .part-code {
   font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
-  background: var(--bg-card); color: var(--text-sub);
+  background: var(--bg-card); color: var(--text-sub); flex-shrink: 0;
 }
 .theme-list { display: none; padding: 0 12px 10px; }
 .part-group.open .theme-list { display: block; }
@@ -375,7 +410,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 .switch.on { background: var(--accent); }
 .switch.on::after { transform: translateX(19px); }
 
-/* Collection (Summary) View */
+/* Collection View */
 .col-tabs {
   display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px;
   border-bottom: 1px solid var(--border-soft); scrollbar-width: none;
@@ -393,17 +428,13 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   padding: 10px 12px; background: var(--bg-card); font-weight: 700; font-size: 13px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.sum-item {
-  padding: 10px 12px; border-top: 1px solid var(--border-soft);
-}
+.sum-item { padding: 10px 12px; border-top: 1px solid var(--border-soft); }
 .sum-q { font-size: 13.5px; line-height: 1.55; word-break: keep-all; }
 .sum-ans-row {
   margin-top: 5px; font-size: 12.5px; color: var(--text-sub);
   display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap;
 }
-.ans-pill {
-  font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 4px;
-}
+.ans-pill { font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 4px; }
 .ans-pill.O { background: var(--ok-bg); color: var(--ok); }
 .ans-pill.X { background: var(--err-bg); color: var(--err); }
 
@@ -430,7 +461,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 .prog-bar { height: 6px; border-radius: 99px; background: var(--bg-card); overflow: hidden; }
 .prog-fill { height: 100%; background: var(--accent); border-radius: 99px; }
 
-/* Bottom Nav (Instagram 5-tab) */
+/* Bottom Nav */
 .bot-nav {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
   width: 100%; max-width: 480px;
@@ -448,7 +479,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 .nav-btn.active { color: var(--text); }
 .nav-btn svg { width: 24px; height: 24px; }
 
-/* Bottom Sheet Modal (Theme Comparison Table & TIP) */
+/* Bottom Sheet */
 .sheet-backdrop {
   position: fixed; inset: 0; background: rgba(0,0,0,0.48);
   z-index: 60; display: none; align-items: flex-end; justify-content: center;
@@ -459,42 +490,24 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   background: var(--bg); border-radius: 16px 16px 0 0;
   display: flex; flex-direction: column; overflow: hidden;
 }
-.sheet-handle {
-  width: 38px; height: 4px; border-radius: 99px; background: var(--border);
-  margin: 8px auto 4px;
-}
+.sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--border); margin: 8px auto 4px; }
 .sheet-hdr {
   display: flex; align-items: center; justify-content: space-between;
   padding: 6px 14px 10px; border-bottom: 1px solid var(--border-soft);
 }
 .sheet-title { font-size: 14px; font-weight: 700; }
-.sheet-body {
-  padding: 12px 14px 24px; overflow-y: auto; font-size: 12.5px; line-height: 1.5;
-}
+.sheet-body { padding: 12px 14px 24px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; }
 .ref-sec { margin-bottom: 14px; }
-.ref-sec-hdr {
-  font-weight: 700; font-size: 13px; margin-bottom: 4px;
-  display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
-}
+.ref-sec-hdr { font-weight: 700; font-size: 13px; margin-bottom: 4px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .ref-statute { font-size: 11px; color: var(--text-sub); font-weight: 400; }
-.ref-table {
-  width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 11.5px;
-}
-.ref-table th, .ref-table td {
-  border: 1px solid var(--border-soft); padding: 5px 6px; text-align: left; vertical-align: top;
-}
+.ref-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 11.5px; }
+.ref-table th, .ref-table td { border: 1px solid var(--border-soft); padding: 5px 6px; text-align: left; vertical-align: top; }
 .ref-table th { background: var(--bg-card); font-weight: 600; }
 .ref-table sup.p { color: var(--err); font-size: 9.5px; font-weight: 700; margin-left: 1px; }
-.ref-tip {
-  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-  background: var(--bg-card); border: 1px solid var(--border-soft);
-  font-size: 12px; line-height: 1.55;
-}
+.ref-tip { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-soft); font-size: 12px; line-height: 1.55; }
 .ref-tip-title { font-weight: 700; margin-bottom: 4px; }
 
-.empty-box {
-  padding: 48px 20px; text-align: center; color: var(--text-sub); font-size: 13.5px;
-}
+.empty-box { padding: 36px 20px; text-align: center; color: var(--text-sub); font-size: 13.5px; }
 
 .toast {
   position: fixed; bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
@@ -506,7 +519,6 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 }
 .toast.show { opacity: 1; }
 
-/* Print CSS for Summary Export */
 @media print {
   .top-hdr, .bot-nav, .col-tabs, .col-actions, .sheet-backdrop, .toast, #view-feed, #view-explore, #view-filter, #view-profile {
     display: none !important;
@@ -522,7 +534,13 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 <div class="app-shell">
   <!-- Top Header -->
   <header class="top-hdr">
-    <div class="brand-logo" id="brandTap">DailyFeed <span class="brand-dot"></span></div>
+    <div class="brand-wrap">
+      <button class="brand-logo" id="brandTap">
+        <span>DailyFeed</span>
+        <span class="ch-pill" id="activeChPill">C1 ▾</span>
+      </button>
+      <div class="ch-menu" id="chMenu"></div>
+    </div>
     <div class="hdr-actions">
       <button class="icon-btn" id="btnModeToggle" title="피드 / 카드 전환" aria-label="보기 전환">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
@@ -536,7 +554,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     </div>
   </header>
 
-  <!-- VIEW 1: FEED (HOME) -->
+  <!-- VIEW 1: FEED (HOME = MY STUDIED SETS ONLY) -->
   <main id="view-feed" class="view active">
     <div class="stories-wrap" id="storiesBar"></div>
     <div class="feed-bar">
@@ -549,7 +567,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     <div id="feedContainer"></div>
   </main>
 
-  <!-- VIEW 2: EXPLORE (SCOPE / OFF-DUTY CHECK) -->
+  <!-- VIEW 2: EXPLORE (ADD OFF-DUTY RANGE + SEARCH) -->
   <section id="view-explore" class="view">
     <div class="search-box">
       <input type="search" class="search-input" id="searchInput" placeholder="키워드 검색...">
@@ -557,11 +575,22 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     </div>
     <div id="searchResults" style="display:none"></div>
     <div id="scopePanel">
+      <div class="quick-add-card">
+        <div class="qa-title">번호로 바로 담기</div>
+        <div class="qa-desc">테마 번호를 입력해 날짜별 묶음에 추가합니다 (예: 1~5, 12-16)</div>
+        <div class="qa-row">
+          <input type="text" class="qa-date" id="qaDateInput" placeholder="12/02">
+          <input type="text" class="qa-range" id="qaRangeInput" placeholder="예: 1~5 또는 10~15, 22">
+          <button class="qa-btn" id="btnQaAdd">담기</button>
+        </div>
+        <div class="set-chips" id="savedSetsChips"></div>
+      </div>
+
       <div class="scope-bar">
-        <span id="scopeSummary">선택 범위: 0개</span>
+        <span id="scopeSummary">체크 선택: 0개</span>
         <div style="display:flex;gap:6px">
-          <button class="btn-sm" id="btnScopeClear">초기화</button>
-          <button class="btn-sm primary" id="btnScopeGo">바로 보기</button>
+          <button class="btn-sm" id="btnDraftClear">선택 해제</button>
+          <button class="btn-sm primary" id="btnDraftSave">묶음에 담기</button>
         </div>
       </div>
       <div id="partsAccordion"></div>
@@ -582,19 +611,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       <div class="toggle-row">
         <div>
           <div class="toggle-label">순서 랜덤 섞기</div>
-          <div class="toggle-desc">현재 필터 목록을 무작위 순서로 배열</div>
+          <div class="toggle-desc">현재 피드 목록을 무작위 순서로 배열</div>
         </div>
         <button class="switch" id="swShuffle"></button>
       </div>
-      <div class="toggle-row">
-        <div>
-          <div class="toggle-label">오늘 체크 범위만 보기</div>
-          <div class="toggle-desc">탐색 탭에서 체크한 항목만 필터링</div>
-        </div>
-        <button class="switch" id="swTodayOnly"></button>
-      </div>
 
-      <div class="sec-title">태그 필터 (다중 선택)</div>
+      <div class="sec-title">태그 필터 (담은 범위 내 추가 필터)</div>
       <div class="chip-grid" id="gradeChips"></div>
 
       <div class="sec-title">추가 조건</div>
@@ -622,9 +644,9 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   <!-- VIEW 5: PROFILE (STATS & BACKUP) -->
   <section id="view-profile" class="view">
     <div class="prof-hdr">
-      <div class="prof-ava"><div class="prof-ava-in">DF</div></div>
+      <div class="prof-ava"><div class="prof-ava-in" id="profBadge">C1</div></div>
       <div class="prof-stats">
-        <div><div class="p-stat-num" id="stTotal">0</div><div class="p-stat-lbl">게시물</div></div>
+        <div><div class="p-stat-num" id="stAdded">0</div><div class="p-stat-lbl">담은 항목</div></div>
         <div><div class="p-stat-num" id="stMaster">0</div><div class="p-stat-lbl">완료</div></div>
         <div><div class="p-stat-num" id="stWrong">0</div><div class="p-stat-lbl">다시보기</div></div>
       </div>
@@ -660,10 +682,10 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
         <button class="btn-sm" id="btnExportJson">기록 백업 (.json)</button>
         <button class="btn-sm" id="btnImportJson">백업 불러오기</button>
         <input type="file" id="importFile" accept=".json" style="display:none">
-        <button class="btn-sm" id="btnResetAll" style="color:var(--err);border-color:var(--err)">기록 초기화</button>
+        <button class="btn-sm" id="btnResetAll" style="color:var(--err);border-color:var(--err)">현재 채널 초기화</button>
       </div>
 
-      <div class="sec-title" style="margin-top:18px">섹션별 진행률</div>
+      <div class="sec-title" style="margin-top:18px">섹션별 진행률 (담은 범위 기준)</div>
     </div>
     <div class="prog-list" id="partProgress"></div>
   </section>
@@ -705,58 +727,54 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 <script src="./data.js"></script>
 <script>
 (function() {
-  const DATA = window.APP_DATA;
-  if (!DATA) {
+  const RAW = window.APP_DATA;
+  if (!RAW || !RAW.subjects) {
     document.getElementById('feedContainer').innerHTML = '<div class="empty-box">데이터 파일(data.js)을 불러오지 못했습니다.</div>';
     return;
   }
 
-  const STORAGE_KEY = 'dailyfeed_state_v1';
-  const DEFAULT_STATE = {
-    rec: {},        // { [id]: { w: wrongCount, r: rightCount, s: streak, last: 'ok'|'err', b: 0|1, m: memo } }
-    scope: [],      // selected theme ids (for "오늘" story)
-    settings: {
-      dark: false,
-      stealth: false,
-      masterStreak: 2,
-      mode: 'feed',       // 'feed' | 'focus'
-      hideMaster: true,
-      shuffle: false,
-      todayOnly: false,
-      grades: [],         // e.g. ['S','A']
-      sobangOnly: false,
-      minWrong: 0
-    }
+  const STORAGE_KEY = 'dailyfeed_state_v2';
+  const DEFAULT_SETTINGS = {
+    activeSub: 'C1',
+    dark: false,
+    stealth: false,
+    masterStreak: 2,
+    mode: 'feed',
+    hideMaster: true,
+    shuffle: false,
+    grades: [],
+    sobangOnly: false,
+    minWrong: 0
   };
 
   let state = loadState();
   let activeTab = 'feed';
-  let activeStory = 'all'; // all, today, todo, wrong1, wrong2, saved, sa, sb, rev, custom
+  let activeStory = 'cumul'; // 'cumul', 'set:<label>', 'wrong1', 'wrong2', 'saved', 'sa', 'sb', 'custom'
   let customIds = null;
   let currentList = [];
   let feedLimit = 25;
   let focusIdx = 0;
-  let sessionAnswers = {}; // { [id]: { pick: 'O'|'X', ok: bool } }
+  let sessionAnswers = {};
   let activeColTab = 'both';
   let colShowTables = false;
+  let draftThemeIds = new Set(); // temporary checkboxes in Explore tab
 
-  const themesById = DATA.themes;
-  const partsById = DATA.parts;
-  const itemsById = {};
-  DATA.items.forEach(it => { itemsById[it.id] = it; });
+  function todayLabel() {
+    const d = new Date();
+    return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+  }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (!raw) return { bySub: {}, settings: Object.assign({}, DEFAULT_SETTINGS) };
       const parsed = JSON.parse(raw);
       return {
-        rec: parsed.rec || {},
-        scope: Array.isArray(parsed.scope) ? parsed.scope : [],
-        settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {})
+        bySub: parsed.bySub || {},
+        settings: Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {})
       };
     } catch (e) {
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return { bySub: {}, settings: Object.assign({}, DEFAULT_SETTINGS) };
     }
   }
 
@@ -764,12 +782,32 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
+  function getSubData() {
+    return RAW.subjects.find(s => s.id === state.settings.activeSub) || RAW.subjects[0];
+  }
+
+  function getSubState() {
+    const id = getSubData().id;
+    if (!state.bySub[id]) state.bySub[id] = { rec: {}, sets: [] };
+    if (!Array.isArray(state.bySub[id].sets)) state.bySub[id].sets = [];
+    if (!state.bySub[id].rec) state.bySub[id].rec = {};
+    return state.bySub[id];
+  }
+
+  function getCumulThemeSet() {
+    const ss = getSubState();
+    const s = new Set();
+    ss.sets.forEach(st => (st.themes || []).forEach(ti => s.add(ti)));
+    return s;
+  }
+
   function getRec(id) {
-    return state.rec[id] || { w: 0, r: 0, s: 0, last: null, b: 0, m: '' };
+    const ss = getSubState();
+    return ss.rec[id] || { w: 0, r: 0, s: 0, last: null, b: 0, m: '' };
   }
 
   function isMastered(id) {
-    const r = state.rec[id];
+    const r = getSubState().rec[id];
     return !!(r && r.s >= state.settings.masterStreak);
   }
 
@@ -778,7 +816,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('show'), 1800);
+    el._t = setTimeout(() => el.classList.remove('show'), 1900);
   }
 
   function applyTheme() {
@@ -790,46 +828,123 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
+  // Parse "1~5, 12-15, 22" into 0-based theme indices
+  function parseThemeRange(str, maxThemes) {
+    const out = new Set();
+    const tokens = String(str || '').split(/[,;\s]+/).filter(Boolean);
+    tokens.forEach(tok => {
+      const m = tok.match(/^(\d+)\s*[~\-]\s*(\d+)$/);
+      if (m) {
+        let a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+        if (a > b) [a, b] = [b, a];
+        for (let k = Math.max(1, a); k <= Math.min(maxThemes, b); k++) out.add(k - 1);
+      } else if (/^\d+$/.test(tok)) {
+        const k = parseInt(tok, 10);
+        if (k >= 1 && k <= maxThemes) out.add(k - 1);
+      }
+    });
+    return Array.from(out).sort((a, b) => a - b);
+  }
+
+  function addThemesToSet(label, themeIndices) {
+    if (!themeIndices.length) { showToast('유효한 테마 번호가 없습니다'); return false; }
+    const cleanLabel = (label || todayLabel()).trim() || todayLabel();
+    const ss = getSubState();
+    let existing = ss.sets.find(st => st.label === cleanLabel);
+    if (existing) {
+      const merged = new Set([...existing.themes, ...themeIndices]);
+      existing.themes = Array.from(merged).sort((a, b) => a - b);
+    } else {
+      ss.sets.unshift({ label: cleanLabel, themes: themeIndices });
+    }
+    saveState();
+    activeStory = 'set:' + cleanLabel;
+    focusIdx = 0;
+    sessionAnswers = {};
+    showToast(`[${cleanLabel}] ${themeIndices.length}개 테마 담김`);
+    return true;
+  }
+
+  // Channel Switcher (Instagram Account Switcher style)
+  function renderChannelMenu() {
+    const sub = getSubData();
+    document.getElementById('activeChPill').textContent = `${sub.label} ▾`;
+    const menu = document.getElementById('chMenu');
+    menu.innerHTML = RAW.subjects.map(s => `
+      <button class="ch-opt ${s.id === sub.id ? 'active' : ''}" data-sub="${s.id}">
+        <span>${s.label}</span>
+        <span class="ch-tag">${s.ready ? s.themes.length + '테마' : '준비중'}</span>
+      </button>
+    `).join('');
+    menu.querySelectorAll('.ch-opt').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        state.settings.activeSub = btn.dataset.sub;
+        saveState();
+        menu.classList.remove('open');
+        activeStory = 'cumul';
+        focusIdx = 0;
+        sessionAnswers = {};
+        draftThemeIds.clear();
+        renderChannelMenu();
+        switchTab(activeTab);
+        showToast(`${btn.dataset.sub} 채널로 전환`);
+      };
+    });
+  }
+
+  document.getElementById('brandTap').onclick = (e) => {
+    e.stopPropagation();
+    document.getElementById('chMenu').classList.toggle('open');
+  };
+  document.addEventListener('click', () => document.getElementById('chMenu').classList.remove('open'));
+
+  function getItemById(id) {
+    return getSubData().items.find(it => it.id === id);
+  }
+
   function computeFilteredList() {
-    const scopeSet = new Set(state.scope);
-    let list = DATA.items.slice();
+    const sub = getSubData();
+    if (!sub.ready) { currentList = []; return; }
+    const ss = getSubState();
+    const cumul = getCumulThemeSet();
+    let list = [];
 
     if (activeStory === 'custom' && Array.isArray(customIds)) {
       const cset = new Set(customIds);
-      list = list.filter(it => cset.has(it.id));
+      list = sub.items.filter(it => cset.has(it.id));
+    } else if (activeStory.startsWith('set:')) {
+      const lbl = activeStory.slice(4);
+      const found = ss.sets.find(st => st.label === lbl);
+      const tset = new Set(found ? found.themes : []);
+      list = sub.items.filter(it => tset.has(it.ti));
+    } else if (activeStory === 'wrong1') {
+      list = sub.items.filter(it => getRec(it.id).w >= 1);
+    } else if (activeStory === 'wrong2') {
+      list = sub.items.filter(it => getRec(it.id).w >= 2);
+    } else if (activeStory === 'saved') {
+      list = sub.items.filter(it => getRec(it.id).b === 1);
+    } else if (activeStory === 'sa') {
+      list = sub.items.filter(it => cumul.has(it.ti) && (it.g === 'S' || it.g === 'A'));
+    } else if (activeStory === 'sb') {
+      list = sub.items.filter(it => cumul.has(it.ti) && it.sb === 1);
     } else {
-      // Story presets
-      if (activeStory === 'today') {
-        list = scopeSet.size ? list.filter(it => scopeSet.has(it.ti)) : [];
-      } else if (activeStory === 'todo') {
-        if (state.settings.todayOnly && scopeSet.size) list = list.filter(it => scopeSet.has(it.ti));
-        list = list.filter(it => !isMastered(it.id));
-      } else if (activeStory === 'wrong1') {
-        list = list.filter(it => getRec(it.id).w >= 1);
-      } else if (activeStory === 'wrong2') {
-        list = list.filter(it => getRec(it.id).w >= 2);
-      } else if (activeStory === 'saved') {
-        list = list.filter(it => getRec(it.id).b === 1);
-      } else if (activeStory === 'sa') {
-        list = list.filter(it => it.g === 'S' || it.g === 'A');
-      } else if (activeStory === 'sb') {
-        list = list.filter(it => it.sb === 1);
-      } else if (activeStory === 'rev') {
-        list = list.filter(it => it.g === '개정');
-      } else {
-        // 'all' respects session filter settings
-        if (state.settings.todayOnly && scopeSet.size) list = list.filter(it => scopeSet.has(it.ti));
-        if (state.settings.grades.length) {
-          const gset = new Set(state.settings.grades);
-          list = list.filter(it => gset.has(it.g));
-        }
-        if (state.settings.sobangOnly) list = list.filter(it => it.sb === 1);
-        if (state.settings.minWrong > 0) list = list.filter(it => getRec(it.id).w >= state.settings.minWrong);
-      }
+      // 'cumul' default: ONLY themes added across off-duty sets!
+      list = sub.items.filter(it => cumul.has(it.ti));
+    }
 
-      if (state.settings.hideMaster && activeStory !== 'wrong1' && activeStory !== 'wrong2' && activeStory !== 'saved') {
-        list = list.filter(it => !isMastered(it.id));
+    // Apply extra session filters (from Filter tab)
+    if (activeStory === 'cumul' || activeStory.startsWith('set:')) {
+      if (state.settings.grades.length) {
+        const gset = new Set(state.settings.grades);
+        list = list.filter(it => gset.has(it.g));
       }
+      if (state.settings.sobangOnly) list = list.filter(it => it.sb === 1);
+      if (state.settings.minWrong > 0) list = list.filter(it => getRec(it.id).w >= state.settings.minWrong);
+    }
+
+    if (state.settings.hideMaster && activeStory !== 'wrong1' && activeStory !== 'wrong2' && activeStory !== 'saved') {
+      list = list.filter(it => !isMastered(it.id));
     }
 
     if (state.settings.shuffle) {
@@ -844,47 +959,57 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   }
 
   function renderStories() {
-    const scopeSet = new Set(state.scope);
-    let cntToday = 0, cntTodo = 0, cntW1 = 0, cntW2 = 0, cntSaved = 0, cntSA = 0, cntSB = 0, cntRev = 0;
-    DATA.items.forEach(it => {
-      const r = state.rec[it.id];
-      if (scopeSet.has(it.ti)) cntToday++;
-      if (!isMastered(it.id)) cntTodo++;
+    const sub = getSubData();
+    const bar = document.getElementById('storiesBar');
+    if (!sub.ready) { bar.innerHTML = ''; return; }
+    const ss = getSubState();
+    const cumul = getCumulThemeSet();
+
+    let cntCumul = 0, cntW1 = 0, cntW2 = 0, cntSaved = 0, cntSA = 0, cntSB = 0;
+    sub.items.forEach(it => {
+      const r = ss.rec[it.id];
+      const inCumul = cumul.has(it.ti);
+      if (inCumul && (!state.settings.hideMaster || !isMastered(it.id))) cntCumul++;
       if (r && r.w >= 1) cntW1++;
       if (r && r.w >= 2) cntW2++;
       if (r && r.b === 1) cntSaved++;
-      if (it.g === 'S' || it.g === 'A') cntSA++;
-      if (it.sb === 1) cntSB++;
-      if (it.g === '개정') cntRev++;
+      if (inCumul && (it.g === 'S' || it.g === 'A')) cntSA++;
+      if (inCumul && it.sb === 1) cntSB++;
     });
 
     const stories = [
-      { id: 'all', icon: 'ALL', cnt: DATA.items.length, label: '전체' },
-      { id: 'today', icon: 'DAY', cnt: cntToday, label: '오늘' },
-      { id: 'todo', icon: 'GO', cnt: cntTodo, label: '미완료' },
+      { id: 'cumul', icon: 'MY', cnt: cntCumul, label: '누적' },
+    ];
+
+    ss.sets.forEach(st => {
+      const tset = new Set(st.themes);
+      const cnt = sub.items.filter(it => tset.has(it.ti) && (!state.settings.hideMaster || !isMastered(it.id))).length;
+      stories.push({ id: 'set:' + st.label, icon: st.label.slice(0, 5), cnt, label: st.label });
+    });
+
+    stories.push(
       { id: 'wrong1', icon: 'R1', cnt: cntW1, label: '다시' },
       { id: 'wrong2', icon: 'R2', cnt: cntW2, label: '반복' },
       { id: 'saved', icon: '★', cnt: cntSaved, label: '저장' },
       { id: 'sa', icon: 'TOP', cnt: cntSA, label: '핵심' },
-      { id: 'sb', icon: 'SP', cnt: cntSB, label: '특수' },
-      { id: 'rev', icon: 'NEW', cnt: cntRev, label: '최신' },
-    ];
+      { id: 'sb', icon: 'SP', cnt: cntSB, label: '특수' }
+    );
+
     if (activeStory === 'custom') {
-      stories.unshift({ id: 'custom', icon: 'SET', cnt: (customIds||[]).length, label: '선택셋' });
+      stories.unshift({ id: 'custom', icon: 'SET', cnt: (customIds || []).length, label: '선택셋' });
     }
 
-    const bar = document.getElementById('storiesBar');
     bar.innerHTML = stories.map(st => `
-      <div class="story-item ${activeStory === st.id ? 'active' : ''}" data-story="${st.id}">
+      <div class="story-item ${activeStory === st.id ? 'active' : ''}" data-story="${esc(st.id)}">
         <div class="story-ring">
           <div class="story-inner">
             <div class="story-avatar">
-              <span>${st.icon}</span>
+              <span>${esc(st.icon)}</span>
               <span class="story-cnt">${st.cnt}</span>
             </div>
           </div>
         </div>
-        <div class="story-label">${st.label}</div>
+        <div class="story-label">${esc(st.label)}</div>
       </div>
     `).join('');
 
@@ -901,16 +1026,16 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   }
 
   function renderPostHTML(it, isFocus) {
-    const th = themesById[it.ti];
-    const part = partsById[it.p];
+    const sub = getSubData();
+    const th = sub.themes[it.ti];
+    const part = sub.parts[it.p];
     const r = getRec(it.id);
     const ans = sessionAnswers[it.id];
     const stealth = state.settings.stealth;
-    const handle = `@${part.id.toLowerCase()}_${th.no}`;
+    const handle = `@${sub.id.toLowerCase()}_${part.id.toLowerCase()}_${th.no}`;
     const subLine = stealth ? `sec.${it.sc} · #${it.no}` : `${th.t}`;
     const avaClass = isMastered(it.id) ? 'master' : (r.w > 0 ? 'wrong' : '');
 
-    // Neutral hashtags
     const tags = [];
     const gMap = { 'S':'#s', 'A':'#a', 'B':'#b', 'C':'#c', '개정':'#new', '유사':'#sim', '보류':'#hold', '미확인':'#etc' };
     tags.push(`<span class="post-tag ${it.g==='S'||it.g==='A'?'hi':''}">${gMap[it.g]||'#'+it.g}</span>`);
@@ -923,11 +1048,9 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     let statusHTML = '';
     if (ans) {
       const mDone = isMastered(it.id) ? ' · 완료' : ` · 연속 ${r.s}`;
-      if (ans.ok) {
-        statusHTML = `<div class="post-status ok">맞음 (${it.a})${mDone}</div>`;
-      } else {
-        statusHTML = `<div class="post-status err">틀림 · 정답 ${it.a} (누적 ${r.w}회)</div>`;
-      }
+      statusHTML = ans.ok
+        ? `<div class="post-status ok">맞음 (${it.a})${mDone}</div>`
+        : `<div class="post-status err">틀림 · 정답 ${it.a} (누적 ${r.w}회)</div>`;
       const reason = it.r ? esc(it.r) : (it.a === 'O' ? '지문 내용 그대로 맞습니다.' : '핵심 요건 확인 필요');
       statusHTML += `<div class="post-comment"><span class="c-user">note</span>${reason}</div>`;
     } else {
@@ -989,6 +1112,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   }
 
   function renderFeed() {
+    const sub = getSubData();
     const chipHide = document.getElementById('chipHideMaster');
     chipHide.classList.toggle('on', state.settings.hideMaster);
     document.getElementById('feedCountLabel').textContent =
@@ -998,11 +1122,59 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     document.getElementById('feedModeLabel').textContent = state.settings.mode === 'focus' ? '카드' : '피드';
 
     const box = document.getElementById('feedContainer');
+    if (!sub.ready) {
+      box.innerHTML = `<div class="empty-box"><b>${sub.label}</b> 채널은 데이터 준비 중입니다.<br>상단 채널 버튼을 눌러 <b>C1</b>으로 이동하세요.</div>`;
+      return;
+    }
+
+    const cumul = getCumulThemeSet();
+    if (!cumul.size && (activeStory === 'cumul' || activeStory === 'sa' || activeStory === 'sb')) {
+      box.innerHTML = `
+        <div class="quick-add-card" style="margin-top:18px">
+          <div class="qa-title">오늘 볼 범위만 담기</div>
+          <div class="qa-desc">전체 ${sub.themes.length}개 테마 중 복습할 번호만 넣으면 그 범위만 피드에 표시됩니다.</div>
+          <div class="qa-row">
+            <input type="text" class="qa-date" id="homeDateIn" value="${todayLabel()}">
+            <input type="text" class="qa-range" id="homeRangeIn" placeholder="예: 1~5 또는 12~18">
+            <button class="qa-btn" id="btnHomeQuickAdd">담기</button>
+          </div>
+          <div style="margin-top:10px;text-align:right">
+            <button class="btn-sm" id="btnHomeGoExplore">목록에서 직접 고르기 →</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('btnHomeQuickAdd').onclick = () => {
+        const lbl = document.getElementById('homeDateIn').value;
+        const rng = document.getElementById('homeRangeIn').value;
+        const idxs = parseThemeRange(rng, sub.themes.length);
+        if (addThemesToSet(lbl, idxs)) {
+          computeFilteredList();
+          renderStories();
+          renderFeed();
+        }
+      };
+      document.getElementById('btnHomeGoExplore').onclick = () => switchTab('explore');
+      return;
+    }
+
     if (!currentList.length) {
-      const tip = activeStory === 'today'
-        ? '탐색(🔍) 탭에서 오늘 공부한 항목을 체크해 주세요.'
-        : '조건에 해당하는 게시물이 없습니다. 필터나 완료 숨김을 조정해 보세요.';
-      box.innerHTML = `<div class="empty-box">${tip}</div>`;
+      box.innerHTML = `
+        <div class="empty-box">
+          현재 조건에 남은 게시물이 없습니다.<br>
+          <div style="margin-top:12px;display:flex;gap:8px;justify-content:center">
+            <button class="btn-sm" id="btnShowMastered">완료 항목 포함 보기</button>
+            <button class="btn-sm primary" id="btnAddMoreRange">범위 더 담기</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('btnShowMastered').onclick = () => {
+        state.settings.hideMaster = false;
+        saveState();
+        computeFilteredList();
+        renderStories();
+        renderFeed();
+      };
+      document.getElementById('btnAddMoreRange').onclick = () => switchTab('explore');
       return;
     }
 
@@ -1029,12 +1201,10 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       bindPostEvents(box);
       document.getElementById('focusPickO').onclick = () => handlePick(it.id, 'O', true);
       document.getElementById('focusPickX').onclick = () => handlePick(it.id, 'X', true);
-      document.getElementById('focusPrev').onclick = () => {
-        if (focusIdx > 0) { focusIdx--; renderFeed(); }
-      };
+      document.getElementById('focusPrev').onclick = () => { if (focusIdx > 0) { focusIdx--; renderFeed(); } };
       document.getElementById('focusNext').onclick = () => {
         if (focusIdx < currentList.length - 1) { focusIdx++; renderFeed(); }
-        else { showToast('마지막 게시물입니다'); }
+        else showToast('마지막 게시물입니다');
       };
     } else {
       const slice = currentList.slice(0, feedLimit);
@@ -1068,8 +1238,8 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
           if (mr.style.display === 'flex') mr.querySelector('.memo-input').focus();
         } else if (act === 'memo-save' && card && id) {
           const val = card.querySelector('.memo-input').value.trim();
-          const r = Object.assign({}, getRec(id), { m: val });
-          state.rec[id] = r;
+          const ss = getSubState();
+          ss.rec[id] = Object.assign({}, getRec(id), { m: val });
           saveState();
           showToast(val ? '메모 저장됨' : '메모 삭제됨');
           rerenderSingleCard(card, id);
@@ -1079,53 +1249,46 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   }
 
   function handlePick(id, val, isFocus) {
-    const it = itemsById[id];
+    const it = getItemById(id);
     if (!it) return;
     const already = !!sessionAnswers[id];
     const ok = (val === it.a);
     sessionAnswers[id] = { pick: val, ok };
 
     if (!already) {
+      const ss = getSubState();
       const r = Object.assign({}, getRec(id));
-      if (ok) {
-        r.r += 1;
-        r.s += 1;
-        r.last = 'ok';
-      } else {
-        r.w += 1;
-        r.s = 0;
-        r.last = 'err';
-      }
-      state.rec[id] = r;
+      if (ok) { r.r += 1; r.s += 1; r.last = 'ok'; }
+      else { r.w += 1; r.s = 0; r.last = 'err'; }
+      ss.rec[id] = r;
       saveState();
       renderStories();
     }
 
-    if (isFocus) {
-      renderFeed();
-    } else {
+    if (isFocus) renderFeed();
+    else {
       const card = document.querySelector(`#feedContainer [data-id="${CSS.escape(id)}"]`);
       if (card) rerenderSingleCard(card, id);
     }
   }
 
   function toggleBookmark(id) {
+    const ss = getSubState();
     const r = Object.assign({}, getRec(id));
     r.b = r.b ? 0 : 1;
-    state.rec[id] = r;
+    ss.rec[id] = r;
     saveState();
     renderStories();
     showToast(r.b ? '컬렉션에 저장됨' : '저장 해제됨');
-    if (state.settings.mode === 'focus') {
-      renderFeed();
-    } else {
+    if (state.settings.mode === 'focus') renderFeed();
+    else {
       const card = document.querySelector(`#feedContainer [data-id="${CSS.escape(id)}"]`);
       if (card) rerenderSingleCard(card, id);
     }
   }
 
   function rerenderSingleCard(cardEl, id) {
-    const it = itemsById[id];
+    const it = getItemById(id);
     if (!it) return;
     const wrap = document.createElement('div');
     wrap.innerHTML = renderPostHTML(it, false);
@@ -1134,16 +1297,13 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     bindPostEvents(next);
   }
 
-  // Theme Bottom Sheet
   function renderThemeRefHTML(th) {
     let html = '';
     (th.s || []).forEach(sec => {
       html += `<div class="ref-sec"><div class="ref-sec-hdr"><span>${esc(sec.no)}. ${esc(sec.t)}</span>${sec.st ? `<span class="ref-statute">${esc(sec.st)}</span>` : ''}</div>`;
       (sec.tb || []).forEach(tbl => {
         html += `<table class="ref-table"><thead><tr>${tbl.h.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
-        tbl.r.forEach(row => {
-          html += `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`;
-        });
+        tbl.r.forEach(row => { html += `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`; });
         html += `</tbody></table>`;
       });
       html += `</div>`;
@@ -1155,35 +1315,74 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   }
 
   function openThemeSheet(ti) {
-    const th = themesById[ti];
+    const sub = getSubData();
+    const th = sub.themes[ti];
     if (!th) return;
-    const part = partsById[th.p];
+    const part = sub.parts[th.p];
     document.getElementById('sheetTitle').textContent = state.settings.stealth
       ? `${part.id}_${th.no} 요약`
       : `${th.no}. ${th.t}`;
     document.getElementById('sheetBody').innerHTML = renderThemeRefHTML(th);
     document.getElementById('sheetBackdrop').classList.add('open');
   }
-
   document.getElementById('sheetBackdrop').onclick = () => document.getElementById('sheetBackdrop').classList.remove('open');
   document.getElementById('btnSheetClose').onclick = () => document.getElementById('sheetBackdrop').classList.remove('open');
 
-  // EXPLORE / SCOPE VIEW
+  // EXPLORE / RANGE REGISTRATION
   function renderExplore() {
-    const scopeSet = new Set(state.scope);
-    let selectedItems = 0;
-    const themeItemCounts = {};
-    DATA.items.forEach(it => {
-      themeItemCounts[it.ti] = (themeItemCounts[it.ti] || 0) + 1;
-      if (scopeSet.has(it.ti)) selectedItems++;
+    const sub = getSubData();
+    const qaDate = document.getElementById('qaDateInput');
+    if (!qaDate.value) qaDate.value = todayLabel();
+
+    if (!sub.ready) {
+      document.getElementById('savedSetsChips').innerHTML = '';
+      document.getElementById('partsAccordion').innerHTML = `<div class="empty-box">${sub.label} 채널 준비 중입니다.</div>`;
+      return;
+    }
+
+    const ss = getSubState();
+    const chipsBox = document.getElementById('savedSetsChips');
+    chipsBox.innerHTML = ss.sets.map((st, idx) => `
+      <span class="set-chip">
+        <button data-jump-set="${esc(st.label)}" style="font-size:12px;font-weight:600">${esc(st.label)} (${st.themes.length}테마)</button>
+        <button class="set-chip-del" data-del-set="${idx}" aria-label="삭제">×</button>
+      </span>
+    `).join('');
+
+    chipsBox.querySelectorAll('[data-jump-set]').forEach(btn => {
+      btn.onclick = () => {
+        activeStory = 'set:' + btn.dataset.jumpSet;
+        focusIdx = 0;
+        sessionAnswers = {};
+        switchTab('feed');
+      };
+    });
+    chipsBox.querySelectorAll('[data-del-set]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.delSet);
+        const removed = ss.sets.splice(idx, 1)[0];
+        if (removed && activeStory === 'set:' + removed.label) activeStory = 'cumul';
+        saveState();
+        renderExplore();
+        renderStories();
+        showToast('묶음 삭제됨');
+      };
     });
 
-    document.getElementById('scopeSummary').textContent = `오늘 범위: ${scopeSet.size}개 테마 (${selectedItems}문항)`;
+    const cumul = getCumulThemeSet();
+    const themeItemCounts = {};
+    let draftItems = 0;
+    sub.items.forEach(it => {
+      themeItemCounts[it.ti] = (themeItemCounts[it.ti] || 0) + 1;
+      if (draftThemeIds.has(it.ti)) draftItems++;
+    });
+
+    document.getElementById('scopeSummary').textContent = `체크 선택: ${draftThemeIds.size}개 테마 (${draftItems}문항)`;
 
     const acc = document.getElementById('partsAccordion');
-    acc.innerHTML = partsById.map((p, pi) => {
-      const pThemes = themesById.filter(t => t.p === pi);
-      const checkedCnt = pThemes.filter(t => scopeSet.has(t.id)).length;
+    acc.innerHTML = sub.parts.map((p, pi) => {
+      const pThemes = sub.themes.filter(t => t.p === pi);
+      const draftedCnt = pThemes.filter(t => draftThemeIds.has(t.id)).length;
       return `
         <div class="part-group" data-pi="${pi}">
           <div class="part-hdr">
@@ -1192,16 +1391,16 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
               <span>${esc(p.name)}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:11.5px;color:var(--accent)">${checkedCnt ? checkedCnt + '/' + pThemes.length : pThemes.length}</span>
-              <button class="btn-sm" data-part-toggle="${pi}" style="padding:2px 7px;font-size:11px">${checkedCnt === pThemes.length ? '해제' : '전체'}</button>
+              <span style="font-size:11.5px;color:var(--accent)">${draftedCnt ? draftedCnt + '/' + pThemes.length : pThemes.length}</span>
+              <button class="btn-sm" data-part-toggle="${pi}" style="padding:2px 7px;font-size:11px">${draftedCnt === pThemes.length ? '해제' : '전체'}</button>
             </div>
           </div>
           <div class="theme-list">
             ${pThemes.map(t => `
               <div class="theme-row">
                 <label class="theme-chk-wrap">
-                  <input type="checkbox" class="theme-chk" data-ti="${t.id}" ${scopeSet.has(t.id) ? 'checked' : ''}>
-                  <span class="theme-name">${t.no}. ${esc(t.t)}</span>
+                  <input type="checkbox" class="theme-chk" data-ti="${t.id}" ${draftThemeIds.has(t.id) ? 'checked' : ''}>
+                  <span class="theme-name">${t.no}. ${esc(t.t)}${cumul.has(t.id) ? ' ✓' : ''}</span>
                 </label>
                 <span class="theme-cnt">${themeItemCounts[t.id] || 0}</span>
               </div>
@@ -1221,52 +1420,50 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       btn.onclick = (e) => {
         e.stopPropagation();
         const pi = Number(btn.dataset.partToggle);
-        const pThemes = themesById.filter(t => t.p === pi).map(t => t.id);
-        const s = new Set(state.scope);
-        const allIn = pThemes.every(id => s.has(id));
-        pThemes.forEach(id => allIn ? s.delete(id) : s.add(id));
-        state.scope = Array.from(s);
-        saveState();
+        const pThemes = sub.themes.filter(t => t.p === pi).map(t => t.id);
+        const allIn = pThemes.every(id => draftThemeIds.has(id));
+        pThemes.forEach(id => allIn ? draftThemeIds.delete(id) : draftThemeIds.add(id));
         renderExplore();
-        renderStories();
       };
     });
     acc.querySelectorAll('.theme-chk').forEach(chk => {
       chk.onchange = () => {
         const ti = Number(chk.dataset.ti);
-        const s = new Set(state.scope);
-        if (chk.checked) s.add(ti); else s.delete(ti);
-        state.scope = Array.from(s);
-        saveState();
+        if (chk.checked) draftThemeIds.add(ti); else draftThemeIds.delete(ti);
         renderExplore();
-        renderStories();
       };
     });
   }
 
-  document.getElementById('btnScopeClear').onclick = () => {
-    state.scope = [];
-    saveState();
-    renderExplore();
-    renderStories();
-    showToast('선택 범위 초기화됨');
+  document.getElementById('btnQaAdd').onclick = () => {
+    const sub = getSubData();
+    if (!sub.ready) return;
+    const lbl = document.getElementById('qaDateInput').value;
+    const rng = document.getElementById('qaRangeInput').value;
+    const idxs = parseThemeRange(rng, sub.themes.length);
+    if (addThemesToSet(lbl, idxs)) {
+      document.getElementById('qaRangeInput').value = '';
+      switchTab('feed');
+    }
   };
-  document.getElementById('btnScopeGo').onclick = () => {
-    if (!state.scope.length) { showToast('먼저 테마를 체크해 주세요'); return; }
-    activeStory = 'today';
-    focusIdx = 0;
-    sessionAnswers = {};
-    switchTab('feed');
+  document.getElementById('btnDraftClear').onclick = () => { draftThemeIds.clear(); renderExplore(); };
+  document.getElementById('btnDraftSave').onclick = () => {
+    if (!draftThemeIds.size) { showToast('먼저 테마를 체크해 주세요'); return; }
+    const lbl = document.getElementById('qaDateInput').value || todayLabel();
+    const idxs = Array.from(draftThemeIds).sort((a, b) => a - b);
+    draftThemeIds.clear();
+    if (addThemesToSet(lbl, idxs)) switchTab('feed');
   };
 
-  // Search inside Explore
+  // Search
   const searchInput = document.getElementById('searchInput');
   const btnSearchClear = document.getElementById('btnSearchClear');
   searchInput.oninput = () => {
+    const sub = getSubData();
     const q = searchInput.value.trim().toLowerCase();
     const resBox = document.getElementById('searchResults');
     const scopePanel = document.getElementById('scopePanel');
-    if (!q) {
+    if (!q || !sub.ready) {
       resBox.style.display = 'none';
       scopePanel.style.display = 'block';
       btnSearchClear.style.display = 'none';
@@ -1275,10 +1472,10 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     btnSearchClear.style.display = 'inline-block';
     scopePanel.style.display = 'none';
     resBox.style.display = 'block';
-    const matches = DATA.items.filter(it =>
+    const matches = sub.items.filter(it =>
       it.q.toLowerCase().includes(q) ||
       it.r.toLowerCase().includes(q) ||
-      themesById[it.ti].t.toLowerCase().includes(q)
+      sub.themes[it.ti].t.toLowerCase().includes(q)
     );
     if (!matches.length) {
       resBox.innerHTML = '<div class="empty-box">검색 결과가 없습니다.</div>';
@@ -1300,16 +1497,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       switchTab('feed');
     };
   };
-  btnSearchClear.onclick = () => {
-    searchInput.value = '';
-    searchInput.oninput();
-  };
+  btnSearchClear.onclick = () => { searchInput.value = ''; searchInput.oninput(); };
 
   // FILTER VIEW
   function renderFilterView() {
     document.getElementById('swHideMaster').classList.toggle('on', state.settings.hideMaster);
     document.getElementById('swShuffle').classList.toggle('on', state.settings.shuffle);
-    document.getElementById('swTodayOnly').classList.toggle('on', state.settings.todayOnly);
 
     const grades = ['S', 'A', 'B', 'C', '개정', '유사'];
     const gBox = document.getElementById('gradeChips');
@@ -1322,8 +1515,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
         const idx = state.settings.grades.indexOf(g);
         if (idx >= 0) state.settings.grades.splice(idx, 1);
         else state.settings.grades.push(g);
-        saveState();
-        renderFilterView();
+        saveState(); renderFilterView();
       };
     });
 
@@ -1334,10 +1526,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       <button class="f-chip ${state.settings.minWrong === 2 ? 'on' : ''}" data-mw="2">오답 2회+</button>
       <button class="f-chip ${state.settings.minWrong === 3 ? 'on' : ''}" data-mw="3">오답 3회+</button>
     `;
-    document.getElementById('fcSobang').onclick = () => {
-      state.settings.sobangOnly = !state.settings.sobangOnly;
-      saveState(); renderFilterView();
-    };
+    document.getElementById('fcSobang').onclick = () => { state.settings.sobangOnly = !state.settings.sobangOnly; saveState(); renderFilterView(); };
     eBox.querySelectorAll('[data-mw]').forEach(btn => {
       btn.onclick = () => {
         const v = Number(btn.dataset.mw);
@@ -1349,27 +1538,24 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
   document.getElementById('swHideMaster').onclick = () => { state.settings.hideMaster = !state.settings.hideMaster; saveState(); renderFilterView(); };
   document.getElementById('swShuffle').onclick = () => { state.settings.shuffle = !state.settings.shuffle; saveState(); renderFilterView(); };
-  document.getElementById('swTodayOnly').onclick = () => { state.settings.todayOnly = !state.settings.todayOnly; saveState(); renderFilterView(); };
   document.getElementById('btnFilterReset').onclick = () => {
     state.settings.grades = [];
     state.settings.sobangOnly = false;
     state.settings.minWrong = 0;
-    state.settings.todayOnly = false;
-    saveState();
-    renderFilterView();
-    showToast('필터 초기화됨');
+    saveState(); renderFilterView(); showToast('필터 초기화됨');
   };
   document.getElementById('btnFilterApply').onclick = () => {
-    activeStory = 'all';
-    focusIdx = 0;
-    sessionAnswers = {};
-    switchTab('feed');
+    if (activeStory === 'custom') activeStory = 'cumul';
+    focusIdx = 0; sessionAnswers = {}; switchTab('feed');
   };
 
-  // COLLECTION (SUMMARY) VIEW
+  // COLLECTION VIEW
   function getCollectionItems() {
-    return DATA.items.filter(it => {
-      const r = state.rec[it.id];
+    const sub = getSubData();
+    if (!sub.ready) return [];
+    const ss = getSubState();
+    return sub.items.filter(it => {
+      const r = ss.rec[it.id];
       if (!r) return false;
       if (activeColTab === 'both') return r.w >= 1 || r.b === 1;
       if (activeColTab === 'w2') return r.w >= 2;
@@ -1381,6 +1567,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   }
 
   function renderCollection() {
+    const sub = getSubData();
     const tabs = [
       { id: 'both', label: '다시보기 + 저장' },
       { id: 'w2', label: '반복 오답(2+)' },
@@ -1389,13 +1576,8 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       { id: 'memo', label: '메모 있음' },
     ];
     const tBox = document.getElementById('colTabs');
-    tBox.innerHTML = tabs.map(t =>
-      `<button class="f-chip ${activeColTab === t.id ? 'on' : ''}" data-ct="${t.id}">${t.label}</button>`
-    ).join('');
-    tBox.querySelectorAll('[data-ct]').forEach(btn => {
-      btn.onclick = () => { activeColTab = btn.dataset.ct; renderCollection(); };
-    });
-
+    tBox.innerHTML = tabs.map(t => `<button class="f-chip ${activeColTab === t.id ? 'on' : ''}" data-ct="${t.id}">${t.label}</button>`).join('');
+    tBox.querySelectorAll('[data-ct]').forEach(btn => { btn.onclick = () => { activeColTab = btn.dataset.ct; renderCollection(); }; });
     document.getElementById('btnColToggleTables').textContent = colShowTables ? '요약표 접기' : '요약표 펼침';
 
     const items = getCollectionItems();
@@ -1405,7 +1587,6 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       return;
     }
 
-    // Group by theme
     const groups = new Map();
     items.forEach(it => {
       if (!groups.has(it.ti)) groups.set(it.ti, []);
@@ -1414,8 +1595,8 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
     let html = '';
     groups.forEach((arr, ti) => {
-      const th = themesById[ti];
-      const part = partsById[th.p];
+      const th = sub.themes[ti];
+      const part = sub.parts[th.p];
       html += `
         <div class="sum-theme">
           <div class="sum-theme-hdr">
@@ -1442,9 +1623,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       `;
     });
     box.innerHTML = html;
-    box.querySelectorAll('[data-open-sheet]').forEach(btn => {
-      btn.onclick = () => openThemeSheet(Number(btn.dataset.openSheet));
-    });
+    box.querySelectorAll('[data-open-sheet]').forEach(btn => { btn.onclick = () => openThemeSheet(Number(btn.dataset.openSheet)); });
   }
 
   document.getElementById('btnColPractice').onclick = () => {
@@ -1452,27 +1631,20 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     if (!items.length) { showToast('풀 항목이 없습니다'); return; }
     customIds = items.map(it => it.id);
     activeStory = 'custom';
-    focusIdx = 0;
-    sessionAnswers = {};
-    switchTab('feed');
+    focusIdx = 0; sessionAnswers = {}; switchTab('feed');
   };
-  document.getElementById('btnColToggleTables').onclick = () => {
-    colShowTables = !colShowTables;
-    renderCollection();
-  };
+  document.getElementById('btnColToggleTables').onclick = () => { colShowTables = !colShowTables; renderCollection(); };
   document.getElementById('btnColPrint').onclick = () => window.print();
   document.getElementById('btnColExportHtml').onclick = () => {
+    const sub = getSubData();
     const items = getCollectionItems();
     if (!items.length) { showToast('내보낼 항목이 없습니다'); return; }
     const groups = new Map();
-    items.forEach(it => {
-      if (!groups.has(it.ti)) groups.set(it.ti, []);
-      groups.get(it.ti).push(it);
-    });
+    items.forEach(it => { if (!groups.has(it.ti)) groups.set(it.ti, []); groups.get(it.ti).push(it); });
     let body = '';
     groups.forEach((arr, ti) => {
-      const th = themesById[ti];
-      const part = partsById[th.p];
+      const th = sub.themes[ti];
+      const part = sub.parts[th.p];
       body += `<section class="th"><h2>${part.id} · ${th.no}. ${esc(th.t)}</h2>`;
       arr.forEach(it => {
         const r = getRec(it.id);
@@ -1480,47 +1652,58 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       });
       body += `<details><summary>핵심 비교표 · TIP 보기</summary>${renderThemeRefHTML(th)}</details></section>`;
     });
-    const doc = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Summary</title><style>body{font-family:-apple-system,"Noto Sans KR",sans-serif;max-width:780px;margin:0 auto;padding:16px;font-size:13px;line-height:1.55;color:#111}h1{font-size:18px;border-bottom:2px solid #111;padding-bottom:6px}.th{margin:14px 0;border:1px solid #ddd;border-radius:8px;padding:10px 12px;break-inside:avoid}h2{font-size:14px;margin:0 0 8px}.it{padding:6px 0;border-top:1px solid #eee}.a{color:#444;font-size:12px;margin-top:3px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0}th,td{border:1px solid #ddd;padding:4px 6px;text-align:left}th{background:#f5f5f5}sup.p{color:#d9304f;font-weight:700}</style></head><body><h1>핵심 요약 노트 (${items.length}개 · ${new Date().toISOString().slice(0,10)})</h1>${body}</body></html>`;
+    const doc = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Summary ${sub.label}</title><style>body{font-family:-apple-system,"Noto Sans KR",sans-serif;max-width:780px;margin:0 auto;padding:16px;font-size:13px;line-height:1.55;color:#111}h1{font-size:18px;border-bottom:2px solid #111;padding-bottom:6px}.th{margin:14px 0;border:1px solid #ddd;border-radius:8px;padding:10px 12px;break-inside:avoid}h2{font-size:14px;margin:0 0 8px}.it{padding:6px 0;border-top:1px solid #eee}.a{color:#444;font-size:12px;margin-top:3px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0}th,td{border:1px solid #ddd;padding:4px 6px;text-align:left}th{background:#f5f5f5}sup.p{color:#d9304f;font-weight:700}</style></head><body><h1>핵심 요약 노트 · ${sub.label} (${items.length}개 · ${new Date().toISOString().slice(0,10)})</h1>${body}</body></html>`;
     const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `summary_${new Date().toISOString().slice(0,10)}.html`;
+    a.download = `summary_${sub.label}_${new Date().toISOString().slice(0,10)}.html`;
     a.click();
     showToast('요약 HTML 파일 저장됨');
   };
 
   // PROFILE VIEW
   function renderProfile() {
-    let mastered = 0, wrong = 0;
-    const partTotals = new Array(partsById.length).fill(0);
-    const partMaster = new Array(partsById.length).fill(0);
-    DATA.items.forEach(it => {
-      partTotals[it.p]++;
-      if (isMastered(it.id)) { mastered++; partMaster[it.p]++; }
-      if (getRec(it.id).w >= 1) wrong++;
-    });
+    const sub = getSubData();
+    document.getElementById('profBadge').textContent = sub.label;
+    const cumul = getCumulThemeSet();
+    let added = 0, mastered = 0, wrong = 0;
+    const partAdded = new Array(sub.parts.length).fill(0);
+    const partMaster = new Array(sub.parts.length).fill(0);
 
-    document.getElementById('stTotal').textContent = DATA.items.length;
+    if (sub.ready) {
+      sub.items.forEach(it => {
+        if (cumul.has(it.ti)) {
+          added++;
+          partAdded[it.p]++;
+          if (isMastered(it.id)) { mastered++; partMaster[it.p]++; }
+        }
+        if (getRec(it.id).w >= 1) wrong++;
+      });
+    }
+
+    document.getElementById('stAdded').textContent = added;
     document.getElementById('stMaster').textContent = mastered;
     document.getElementById('stWrong').textContent = wrong;
-
     document.getElementById('swStealth').classList.toggle('on', state.settings.stealth);
     document.getElementById('swDark').classList.toggle('on', state.settings.dark);
     document.getElementById('btnStreak2').classList.toggle('primary', state.settings.masterStreak === 2);
     document.getElementById('btnStreak3').classList.toggle('primary', state.settings.masterStreak === 3);
 
-    document.getElementById('partProgress').innerHTML = partsById.map((p, i) => {
-      const pct = partTotals[i] ? Math.round((partMaster[i] / partTotals[i]) * 100) : 0;
+    const progRows = sub.parts.map((p, i) => {
+      if (!partAdded[i]) return '';
+      const pct = Math.round((partMaster[i] / partAdded[i]) * 100);
       return `
         <div class="prog-row">
           <div class="prog-top">
             <span>${p.id} ${state.settings.stealth ? '' : esc(p.name)}</span>
-            <span style="color:var(--text-sub)">${partMaster[i]} / ${partTotals[i]} (${pct}%)</span>
+            <span style="color:var(--text-sub)">${partMaster[i]} / ${partAdded[i]} (${pct}%)</span>
           </div>
           <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
         </div>
       `;
-    }).join('');
+    }).filter(Boolean).join('');
+
+    document.getElementById('partProgress').innerHTML = progRows || '<div class="empty-box" style="padding:18px">아직 담은 범위가 없습니다.</div>';
   }
 
   document.getElementById('swStealth').onclick = () => {
@@ -1528,10 +1711,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     saveState(); renderProfile();
     showToast(state.settings.stealth ? '초은밀 모드 켜짐' : '초은밀 모드 꺼짐');
   };
-  document.getElementById('swDark').onclick = () => {
-    state.settings.dark = !state.settings.dark;
-    saveState(); applyTheme(); renderProfile();
-  };
+  document.getElementById('swDark').onclick = () => { state.settings.dark = !state.settings.dark; saveState(); applyTheme(); renderProfile(); };
   document.getElementById('btnStreak2').onclick = () => { state.settings.masterStreak = 2; saveState(); renderProfile(); renderStories(); };
   document.getElementById('btnStreak3').onclick = () => { state.settings.masterStreak = 3; saveState(); renderProfile(); renderStories(); };
 
@@ -1552,56 +1732,44 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       try {
         const parsed = JSON.parse(reader.result);
         state = {
-          rec: parsed.rec || {},
-          scope: Array.isArray(parsed.scope) ? parsed.scope : [],
-          settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {})
+          bySub: parsed.bySub || {},
+          settings: Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {})
         };
-        saveState(); applyTheme(); renderStories(); renderProfile();
+        saveState(); applyTheme(); renderChannelMenu(); renderStories(); renderProfile();
         showToast('백업 복원 완료');
-      } catch (err) {
-        showToast('잘못된 백업 파일입니다');
-      }
+      } catch (err) { showToast('잘못된 백업 파일입니다'); }
     };
     reader.readAsText(file);
   };
   document.getElementById('btnResetAll').onclick = () => {
-    if (!confirm('모든 오답·완료·북마크 기록을 초기화할까요?')) return;
-    state.rec = {};
+    const sub = getSubData();
+    if (!confirm(`${sub.label} 채널의 담은 범위와 오답·완료 기록을 모두 초기화할까요?`)) return;
+    state.bySub[sub.id] = { rec: {}, sets: [] };
     sessionAnswers = {};
+    activeStory = 'cumul';
     saveState(); renderStories(); renderProfile();
-    showToast('기록 초기화됨');
+    showToast(`${sub.label} 초기화됨`);
   };
 
   // Top Header Quick Buttons
   document.getElementById('btnModeToggle').onclick = () => {
     state.settings.mode = state.settings.mode === 'feed' ? 'focus' : 'feed';
     saveState();
-    if (activeTab !== 'feed') switchTab('feed');
-    else renderFeed();
+    if (activeTab !== 'feed') switchTab('feed'); else renderFeed();
     showToast(state.settings.mode === 'focus' ? '한 장씩 카드 모드' : '인스타 피드 모드');
   };
   document.getElementById('btnShuffleQuick').onclick = () => {
     state.settings.shuffle = !state.settings.shuffle;
-    saveState();
-    computeFilteredList();
+    saveState(); computeFilteredList();
     if (activeTab === 'feed') renderFeed();
     showToast(state.settings.shuffle ? '순서 랜덤 섞기 ON' : '기본 순서');
   };
-  document.getElementById('btnThemeToggle').onclick = () => {
-    state.settings.dark = !state.settings.dark;
-    saveState(); applyTheme();
-  };
+  document.getElementById('btnThemeToggle').onclick = () => { state.settings.dark = !state.settings.dark; saveState(); applyTheme(); };
   document.getElementById('chipHideMaster').onclick = () => {
     state.settings.hideMaster = !state.settings.hideMaster;
-    saveState();
-    computeFilteredList();
-    renderFeed();
-  };
-  document.getElementById('brandTap').onclick = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    saveState(); computeFilteredList(); renderStories(); renderFeed();
   };
 
-  // Tab Switching
   function switchTab(tab) {
     activeTab = tab;
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -1609,32 +1777,21 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     window.scrollTo(0, 0);
 
-    if (tab === 'feed') {
-      computeFilteredList();
-      renderStories();
-      renderFeed();
-    } else if (tab === 'explore') {
-      renderExplore();
-    } else if (tab === 'filter') {
-      renderFilterView();
-    } else if (tab === 'collection') {
-      renderCollection();
-    } else if (tab === 'profile') {
-      renderProfile();
-    }
+    if (tab === 'feed') { computeFilteredList(); renderStories(); renderFeed(); }
+    else if (tab === 'explore') renderExplore();
+    else if (tab === 'filter') renderFilterView();
+    else if (tab === 'collection') renderCollection();
+    else if (tab === 'profile') renderProfile();
   }
 
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.onclick = () => switchTab(btn.dataset.tab);
-  });
+  document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
 
-  // Register Service Worker for offline PWA
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // Init
   applyTheme();
+  renderChannelMenu();
   computeFilteredList();
   renderStories();
   renderFeed();
