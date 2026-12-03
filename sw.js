@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'quicknote-';
-const CACHE_NAME = 'quicknote-v10';
+const CACHE_NAME = 'quicknote-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -26,6 +26,10 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function matchOwnCache(req) {
+  return caches.open(CACHE_NAME).then((cache) => cache.match(req));
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
@@ -47,9 +51,9 @@ self.addEventListener('fetch', (event) => {
         }
         return resp;
       }).catch(() =>
-        caches.match(event.request).then((cached) => {
+        matchOwnCache(event.request).then((cached) => {
           if (cached) return cached;
-          return isNavigate ? caches.match('./index.html') : Response.error();
+          return isNavigate ? matchOwnCache('./index.html') : Response.error();
         })
       )
     );
@@ -57,7 +61,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    matchOwnCache(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((resp) => {
         if (resp && resp.status === 200 && resp.type === 'basic') {
