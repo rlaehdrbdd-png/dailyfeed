@@ -664,27 +664,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
     <div class="panel-box" id="syncPanel">
       <div class="sync-row">
-        <div class="sec-title" style="margin:0">클라우드 동기화</div>
-        <span class="sync-badge" id="syncBadge">연결 안 됨</span>
+        <div class="sec-title" style="margin:0">클라우드 자동 동기화</div>
+        <span class="sync-badge" id="syncBadge">확인 중...</span>
       </div>
-      <div id="syncLoggedOut">
-        <div class="sync-meta">계정으로 로그인하면 폰·PC 기록이 자동 연동됩니다.</div>
-        <form class="sync-form" id="syncLoginForm">
-          <input class="sync-input" id="syncEmail" type="email" autocomplete="email" placeholder="이메일" required>
-          <input class="sync-input" id="syncPassword" type="password" autocomplete="current-password" placeholder="비밀번호" required>
-          <div style="display:flex;gap:8px;align-items:center">
-            <button class="btn-sm" id="btnSyncLogin" type="submit" style="background:var(--accent);color:#fff;border-color:var(--accent)">로그인</button>
-            <span class="sync-meta" id="syncLoginMsg" style="margin:0"></span>
-          </div>
-        </form>
-      </div>
-      <div id="syncLoggedIn" style="display:none">
-        <div class="sync-meta" id="syncUserEmail"></div>
-        <div class="sync-meta" id="syncDetailMsg"></div>
-        <div class="sync-actions">
-          <button class="btn-sm" id="btnSyncNow" type="button">지금 동기화</button>
-          <button class="btn-sm" id="btnSyncLogout" type="button">로그아웃</button>
-        </div>
+      <div class="sync-meta" id="syncDetailMsg">로그인 없이 폰·PC 기록이 자동 연동됩니다.</div>
+      <div class="sync-actions">
+        <button class="btn-sm" id="btnSyncNow" type="button">지금 동기화</button>
       </div>
     </div>
 
@@ -786,7 +771,8 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   const DIRTY_KEY = 'dailyfeed_state_dirty_v2';
   const SUPABASE_URL = 'https://ijaklwlrvgxvjjlnhhvu.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_aPgpoBlNVsmInT-QKGEskA_HxCxw0qT';
-  const SYNC_TABLE = 'ox_user_states';
+  const SYNC_TABLE = 'ox_sync_states';
+  const SYNC_ROW_ID = 'default';
   const DEFAULT_SETTINGS = {
     activeSub: 'C1',
     dark: false,
@@ -852,12 +838,11 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   let localUpdatedAt = Number(localStorage.getItem(UPDATED_AT_KEY) || 0) || 0;
   let syncDirty = localStorage.getItem(DIRTY_KEY) === '1';
   let sbClient = null;
-  let currentUser = null;
   let syncTimer = null;
   let syncInFlight = false;
-  let syncStateText = '연결 안 됨';
+  let syncStateText = '확인 중...';
   let syncStateKind = '';
-  let syncDetailText = '';
+  let syncDetailText = '로그인 없이 폰·PC 기록이 자동 연동됩니다.';
 
   function saveState(opts) {
     const fromRemote = !!(opts && opts.fromRemote);
@@ -2151,22 +2136,11 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
   function renderSyncBox() {
     const badge = document.getElementById('syncBadge');
-    const outBox = document.getElementById('syncLoggedOut');
-    const inBox = document.getElementById('syncLoggedIn');
-    if (!badge || !outBox || !inBox) return;
-
+    const detail = document.getElementById('syncDetailMsg');
+    if (!badge) return;
     badge.textContent = syncStateText;
     badge.className = 'sync-badge' + (syncStateKind ? ' ' + syncStateKind : '');
-
-    if (currentUser) {
-      outBox.style.display = 'none';
-      inBox.style.display = 'block';
-      document.getElementById('syncUserEmail').textContent = currentUser.email || '로그인됨';
-      document.getElementById('syncDetailMsg').textContent = syncDetailText;
-    } else {
-      outBox.style.display = 'block';
-      inBox.style.display = 'none';
-    }
+    if (detail) detail.textContent = syncDetailText;
   }
 
   function rerenderActiveView() {
@@ -2198,17 +2172,17 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   }
 
   function scheduleCloudPush() {
-    if (!sbClient || !currentUser) return;
+    if (!sbClient) return;
     if (!navigator.onLine) {
       setSyncStatus('오프라인 대기', '', '온라인 연결 시 자동 반영됩니다.');
       return;
     }
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => { pushToCloud(); }, 900);
+    syncTimer = setTimeout(() => { pushToCloud(true); }, 900);
   }
 
   async function pushToCloud(silent) {
-    if (!sbClient || !currentUser || syncInFlight) return false;
+    if (!sbClient || syncInFlight) return false;
     if (!navigator.onLine) {
       setSyncStatus('오프라인 대기', '', '온라인 연결 시 자동 반영됩니다.');
       return false;
@@ -2220,16 +2194,16 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       const { error } = await sbClient
         .from(SYNC_TABLE)
         .upsert({
-          user_id: currentUser.id,
+          id: SYNC_ROW_ID,
           state: state,
           updated_at: new Date(targetTs).toISOString()
-        }, { onConflict: 'user_id' });
+        }, { onConflict: 'id' });
       if (error) throw error;
       if (localUpdatedAt === targetTs || !localUpdatedAt) {
         syncDirty = false;
         try { localStorage.setItem(DIRTY_KEY, '0'); } catch (e) {}
       }
-      setSyncStatus('동기화됨 · ' + formatClock(Date.now()), 'ok', '폰·PC 최신 상태가 저장되었습니다.');
+      setSyncStatus('동기화됨 · ' + formatClock(Date.now()), 'ok', '폰·PC 최신 상태가 자동 저장되었습니다.');
       return true;
     } catch (err) {
       const msg = (err && err.message) ? err.message : '저장 실패';
@@ -2243,7 +2217,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
   async function pullFromCloud(opts) {
     const manual = !!(opts && opts.manual);
-    if (!sbClient || !currentUser || syncInFlight) return;
+    if (!sbClient || syncInFlight) return;
     if (!navigator.onLine) {
       setSyncStatus('오프라인', '', '로컬에 안전하게 저장 중입니다.');
       if (manual) showToast('오프라인 상태입니다');
@@ -2256,7 +2230,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       const { data, error } = await sbClient
         .from(SYNC_TABLE)
         .select('state, updated_at')
-        .eq('user_id', currentUser.id)
+        .eq('id', SYNC_ROW_ID)
         .maybeSingle();
       if (error) throw error;
 
@@ -2264,7 +2238,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
         if (hasMeaningfulState(state)) {
           needPush = true;
         } else {
-          setSyncStatus('동기화됨 · ' + formatClock(Date.now()), 'ok', '변경 시 자동 저장됩니다.');
+          setSyncStatus('동기화됨 · ' + formatClock(Date.now()), 'ok', '로그인 없이 폰·PC 기록이 자동 연동됩니다.');
         }
       } else {
         const remoteTs = new Date(data.updated_at).getTime() || 0;
@@ -2297,10 +2271,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   }
 
   function initCloudSync() {
-    const loginForm = document.getElementById('syncLoginForm');
-    const loginMsg = document.getElementById('syncLoginMsg');
     const btnNow = document.getElementById('btnSyncNow');
-    const btnLogout = document.getElementById('btnSyncLogout');
 
     if (!window.supabase || !window.supabase.createClient) {
       setSyncStatus('오프라인', '', '로컬 저장으로 동작 중입니다.');
@@ -2308,88 +2279,34 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     }
 
     sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     });
-
-    loginForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('syncEmail').value.trim();
-      const password = document.getElementById('syncPassword').value;
-      if (!email || !password) return;
-      loginMsg.textContent = '로그인 중...';
-      try {
-        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        currentUser = data.user;
-        document.getElementById('syncPassword').value = '';
-        loginMsg.textContent = '';
-        renderSyncBox();
-        showToast('로그인 완료');
-        await pullFromCloud();
-      } catch (err) {
-        loginMsg.textContent = (err && err.message) ? err.message : '로그인 실패';
-      }
-    };
 
     btnNow.onclick = () => {
       if (syncDirty) pushToCloud(false).then(ok => { if (ok) showToast('동기화 완료'); });
       else pullFromCloud({ manual: true });
     };
 
-    btnLogout.onclick = async () => {
-      if (!sbClient) return;
-      clearTimeout(syncTimer);
-      await sbClient.auth.signOut().catch(() => {});
-      currentUser = null;
-      setSyncStatus('연결 안 됨', '', '');
-      showToast('로그아웃됨 (로컬 기록은 유지)');
-    };
-
-    sbClient.auth.onAuthStateChange((event, session) => {
-      const prevId = currentUser ? currentUser.id : null;
-      currentUser = session ? session.user : null;
-      if (!currentUser) {
-        setSyncStatus('연결 안 됨', '', '');
-      } else if (prevId !== currentUser.id && event === 'SIGNED_IN') {
-        renderSyncBox();
-        pullFromCloud();
-      } else {
-        renderSyncBox();
-      }
-    });
-
-    sbClient.auth.getSession().then(({ data }) => {
-      currentUser = data && data.session ? data.session.user : null;
-      if (currentUser) {
-        renderSyncBox();
-        pullFromCloud();
-      } else {
-        setSyncStatus('연결 안 됨', '', '');
-      }
-    }).catch(() => {
-      setSyncStatus('오프라인', '', '로컬 저장으로 동작 중입니다.');
-    });
+    pullFromCloud();
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && currentUser && navigator.onLine) {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
         if (syncDirty) pushToCloud(true);
         else pullFromCloud();
       }
     });
 
     window.addEventListener('online', () => {
-      if (currentUser) {
-        if (syncDirty) pushToCloud(true);
-        else pullFromCloud();
-      }
+      if (syncDirty) pushToCloud(true);
+      else pullFromCloud();
     });
 
     window.addEventListener('offline', () => {
-      if (currentUser) setSyncStatus('오프라인', '', '로컬에 저장되며 온라인 시 자동 동기화됩니다.');
+      setSyncStatus('오프라인', '', '로컬에 저장되며 온라인 시 자동 동기화됩니다.');
     });
 
     window.addEventListener('pagehide', () => {
-      if (currentUser && syncDirty && navigator.onLine) {
+      if (syncDirty && navigator.onLine) {
         clearTimeout(syncTimer);
         pushToCloud(true);
       }

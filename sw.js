@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'quicknote-';
-const CACHE_NAME = 'quicknote-v12';
+const CACHE_NAME = 'quicknote-v13';
 const ASSETS = [
   './',
   './index.html',
