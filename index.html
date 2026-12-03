@@ -833,7 +833,13 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     return ss.rec[id] || { w: 0, r: 0, s: 0, last: null, b: 0, m: '' };
   }
 
+  function isPendingItem(it) {
+    return !!(it && (it.a === '보류' || it.g === '보류'));
+  }
+
   function isMastered(id) {
+    const it = getItemById(id);
+    if (isPendingItem(it)) return false;
     const r = getSubState().rec[id];
     return !!(r && r.s >= state.settings.masterStreak);
   }
@@ -859,9 +865,10 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
   function parseThemeRange(str, maxThemes) {
     const out = new Set();
-    const tokens = String(str || '').split(/[,;\s]+/).filter(Boolean);
+    const normalized = String(str || '').replace(/\s*([~\-])\s*/g, '$1');
+    const tokens = normalized.split(/[,;\s]+/).filter(Boolean);
     tokens.forEach(tok => {
-      const m = tok.match(/^(\d+)\s*[~\-]\s*(\d+)$/);
+      const m = tok.match(/^(\d+)[~\-](\d+)$/);
       if (m) {
         let a = parseInt(m[1], 10), b = parseInt(m[2], 10);
         if (a > b) [a, b] = [b, a];
@@ -877,10 +884,12 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   function addThemesToScope(themeIndices) {
     if (!themeIndices.length) { showToast('유효한 번호가 없습니다'); return false; }
     const ss = getSubState();
+    const prevSize = ss.scope.length;
     const merged = new Set([...ss.scope, ...themeIndices]);
     ss.scope = Array.from(merged).sort((a, b) => a - b);
+    const addedCount = ss.scope.length - prevSize;
     saveState();
-    showToast(`${themeIndices.length}개 테마 추가됨`);
+    showToast(addedCount > 0 ? `${addedCount}개 테마 추가됨` : '이미 모두 담긴 테마입니다');
     return true;
   }
 
@@ -910,50 +919,52 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     return getSubData().items.find(it => it.id === id);
   }
 
+  function matchesPillFilter(it, pillId, cumul, ss, customSet, gradeSet) {
+    const r = ss.rec[it.id];
+    const inCumul = cumul.has(it.ti);
+
+    if (pillId === 'custom') {
+      return !!(customSet && customSet.has(it.id));
+    } else if (pillId === 'unseen') {
+      if (!inCumul) return false;
+      if (r && (r.r > 0 || r.w > 0)) return false;
+    } else if (pillId === 'wrong1') {
+      return !!(r && r.w >= 1);
+    } else if (pillId === 'wrong2') {
+      return !!(r && r.w >= 2);
+    } else if (pillId === 'unc') {
+      return !!(r && r.u === 1);
+    } else if (pillId === 'saved') {
+      return !!(r && r.b === 1);
+    } else if (pillId === 'sa') {
+      if (!(inCumul && (it.g === 'S' || it.g === 'A'))) return false;
+    } else if (pillId === 'sb') {
+      if (!(inCumul && it.sb === 1)) return false;
+    } else {
+      if (!inCumul) return false;
+    }
+
+    if (pillId === 'cumul' || pillId === 'unseen') {
+      if (gradeSet && gradeSet.size && !gradeSet.has(it.g)) return false;
+      if (state.settings.sobangOnly && it.sb !== 1) return false;
+      if (pillId === 'cumul' && state.settings.minWrong > 0 && (!r || r.w < state.settings.minWrong)) return false;
+    }
+
+    if (state.settings.hideMaster && (pillId === 'cumul' || pillId === 'sa' || pillId === 'sb')) {
+      if (isMastered(it.id)) return false;
+    }
+    return true;
+  }
+
   function computeFilteredList() {
     const sub = getSubData();
     if (!sub.ready) { currentList = []; return; }
     const ss = getSubState();
     const cumul = getCumulThemeSet();
-    let list = [];
+    const customSet = Array.isArray(customIds) ? new Set(customIds) : null;
+    const gradeSet = state.settings.grades.length ? new Set(state.settings.grades) : null;
 
-    if (activePill === 'custom' && Array.isArray(customIds)) {
-      const cset = new Set(customIds);
-      list = sub.items.filter(it => cset.has(it.id));
-    } else if (activePill === 'unseen') {
-      list = sub.items.filter(it => {
-        if (!cumul.has(it.ti)) return false;
-        const r = ss.rec[it.id];
-        return !r || (r.r === 0 && r.w === 0);
-      });
-    } else if (activePill === 'wrong1') {
-      list = sub.items.filter(it => getRec(it.id).w >= 1);
-    } else if (activePill === 'wrong2') {
-      list = sub.items.filter(it => getRec(it.id).w >= 2);
-    } else if (activePill === 'unc') {
-      list = sub.items.filter(it => getRec(it.id).u === 1);
-    } else if (activePill === 'saved') {
-      list = sub.items.filter(it => getRec(it.id).b === 1);
-    } else if (activePill === 'sa') {
-      list = sub.items.filter(it => cumul.has(it.ti) && (it.g === 'S' || it.g === 'A'));
-    } else if (activePill === 'sb') {
-      list = sub.items.filter(it => cumul.has(it.ti) && it.sb === 1);
-    } else {
-      list = sub.items.filter(it => cumul.has(it.ti));
-    }
-
-    if (activePill === 'cumul' || activePill === 'unseen') {
-      if (state.settings.grades.length) {
-        const gset = new Set(state.settings.grades);
-        list = list.filter(it => gset.has(it.g));
-      }
-      if (state.settings.sobangOnly) list = list.filter(it => it.sb === 1);
-      if (state.settings.minWrong > 0) list = list.filter(it => getRec(it.id).w >= state.settings.minWrong);
-    }
-
-    if (state.settings.hideMaster && activePill !== 'wrong1' && activePill !== 'wrong2' && activePill !== 'unc' && activePill !== 'saved' && activePill !== 'unseen') {
-      list = list.filter(it => !isMastered(it.id));
-    }
+    let list = sub.items.filter(it => matchesPillFilter(it, activePill, cumul, ss, customSet, gradeSet));
 
     if (state.settings.shuffle) {
       for (let i = list.length - 1; i > 0; i--) {
@@ -972,19 +983,20 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     if (!sub.ready) { strip.innerHTML = ''; return; }
     const ss = getSubState();
     const cumul = getCumulThemeSet();
+    const customSet = Array.isArray(customIds) ? new Set(customIds) : null;
+    const gradeSet = state.settings.grades.length ? new Set(state.settings.grades) : null;
 
-    let cntCumul = 0, cntUnseen = 0, cntW1 = 0, cntW2 = 0, cntUnc = 0, cntSaved = 0, cntSA = 0, cntSB = 0;
+    let cntCumul = 0, cntUnseen = 0, cntW1 = 0, cntW2 = 0, cntUnc = 0, cntSaved = 0, cntSA = 0, cntSB = 0, cntCustom = 0;
     sub.items.forEach(it => {
-      const r = ss.rec[it.id];
-      const inCumul = cumul.has(it.ti);
-      if (inCumul && (!state.settings.hideMaster || !isMastered(it.id))) cntCumul++;
-      if (inCumul && (!r || (r.r === 0 && r.w === 0))) cntUnseen++;
-      if (r && r.w >= 1) cntW1++;
-      if (r && r.w >= 2) cntW2++;
-      if (r && r.u === 1) cntUnc++;
-      if (r && r.b === 1) cntSaved++;
-      if (inCumul && (it.g === 'S' || it.g === 'A')) cntSA++;
-      if (inCumul && it.sb === 1) cntSB++;
+      if (matchesPillFilter(it, 'cumul', cumul, ss, customSet, gradeSet)) cntCumul++;
+      if (matchesPillFilter(it, 'unseen', cumul, ss, customSet, gradeSet)) cntUnseen++;
+      if (matchesPillFilter(it, 'wrong1', cumul, ss, customSet, gradeSet)) cntW1++;
+      if (matchesPillFilter(it, 'wrong2', cumul, ss, customSet, gradeSet)) cntW2++;
+      if (matchesPillFilter(it, 'unc', cumul, ss, customSet, gradeSet)) cntUnc++;
+      if (matchesPillFilter(it, 'saved', cumul, ss, customSet, gradeSet)) cntSaved++;
+      if (matchesPillFilter(it, 'sa', cumul, ss, customSet, gradeSet)) cntSA++;
+      if (matchesPillFilter(it, 'sb', cumul, ss, customSet, gradeSet)) cntSB++;
+      if (activePill === 'custom' && matchesPillFilter(it, 'custom', cumul, ss, customSet, gradeSet)) cntCustom++;
     });
 
     const pills = [
@@ -998,7 +1010,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       { id: 'sb', label: '특수', cnt: cntSB }
     ];
     if (activePill === 'custom') {
-      pills.unshift({ id: 'custom', label: '선택목록', cnt: (customIds || []).length });
+      pills.unshift({ id: 'custom', label: '선택목록', cnt: cntCustom });
     }
 
     strip.innerHTML = pills.map(p => `
@@ -1035,11 +1047,20 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     tags.push(`<span class="tag-dot ${it.g==='S'||it.g==='A'?'hi':''}">${esc(it.g)}</span>`);
     if (it.sb) tags.push('<span class="tag-dot hi">소</span>');
 
-    const oClass = ans ? (ans.pick === 'O' ? (ans.ok ? 'picked-ok' : 'picked-err') : '') : '';
-    const xClass = ans ? (ans.pick === 'X' ? (ans.ok ? 'picked-ok' : 'picked-err') : '') : '';
+    const pending = isPendingItem(it);
+    const oClass = !pending && ans ? (ans.pick === 'O' ? (ans.ok ? 'picked-ok' : 'picked-err') : '') : '';
+    const xClass = !pending && ans ? (ans.pick === 'X' ? (ans.ok ? 'picked-ok' : 'picked-err') : '') : '';
 
     let resHTML = '';
-    if (ans) {
+    if (pending) {
+      const reason = it.r ? esc(it.r) : '원교재·법령/판례 정오 보류 항목입니다.';
+      resHTML = `
+        <div class="ox-res unc">
+          <div class="ox-res-hdr"><span>정오 보류 · 채점 제외</span><span>참고용</span></div>
+          <div class="ox-res-body">${reason}</div>
+        </div>
+      `;
+    } else if (ans) {
       const isUnc = !!ans.unc;
       const boxCls = isUnc ? 'unc' : (ans.ok ? 'ok' : 'err');
       const mDone = isUnc ? '연속 0 (재출제)' : (isMastered(it.id) ? '완료' : `연속 ${r.s}`);
@@ -1058,7 +1079,9 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
       `;
     }
 
-    const statusMini = r.w > 0 ? `오답 ${r.w} · 연속 ${r.s}` : (r.r > 0 ? `확인 ${r.r} · 연속 ${r.s}` : '미확인');
+    const statusMini = pending
+      ? '정오 보류 · 채점 제외'
+      : (r.w > 0 ? `오답 ${r.w} · 연속 ${r.s}` : (r.r > 0 ? `확인 ${r.r} · 연속 ${r.s}` : '미확인'));
     const memoChip = r.m ? `<div class="memo-chip">✎ ${esc(r.m)}</div>` : '';
 
     return `
@@ -1076,8 +1099,9 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
         ${!isFocus ? `
         <div class="ox-actions">
-          <button class="ox-btn ${oClass}" data-act="pick" data-val="O">O</button>
-          <button class="ox-btn ${xClass}" data-act="pick" data-val="X">X</button>
+          ${pending
+            ? '<button class="ox-btn" disabled style="flex:2;opacity:.55;cursor:not-allowed">정오 보류 (채점 제외)</button>'
+            : `<button class="ox-btn ${oClass}" data-act="pick" data-val="O">O</button><button class="ox-btn ${xClass}" data-act="pick" data-val="X">X</button>`}
           <button class="ox-util" data-act="sheet" data-ti="${it.ti}">요약표</button>
           <button class="ox-util ${r.b ? 'saved' : ''}" data-act="bookmark" aria-label="저장">${r.b ? '★' : '☆'}</button>
         </div>` : `
@@ -1092,7 +1116,7 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
         <div class="ox-foot-links">
           <span>${statusMini}</span>
           <div style="display:flex;gap:10px;align-items:center">
-            ${ans ? '<button data-act="undo-pick" style="color:var(--text-muted)">실수 취소</button>' : ''}
+            ${!pending && ans ? '<button data-act="undo-pick" style="color:var(--text-muted)">실수 취소</button>' : ''}
             <button data-act="memo-toggle">메모 ${r.m ? '수정' : '추가'}</button>
           </div>
         </div>
@@ -1176,16 +1200,17 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
 
     if (state.settings.mode === 'focus') {
       const it = currentList[focusIdx];
+      const pending = isPendingItem(it);
       const ans = sessionAnswers[it.id];
-      const oCls = ans && ans.pick === 'O' ? (ans.ok ? 'ok' : 'err') : '';
-      const xCls = ans && ans.pick === 'X' ? (ans.ok ? 'ok' : 'err') : '';
+      const oCls = !pending && ans && ans.pick === 'O' ? (ans.ok ? 'ok' : 'err') : '';
+      const xCls = !pending && ans && ans.pick === 'X' ? (ans.ok ? 'ok' : 'err') : '';
       box.innerHTML = `
         <div class="focus-wrap">
           <div>${renderCardHTML(it, true)}</div>
           <div class="focus-controls">
             <div class="focus-ox-row">
-              <button class="big-ox ${oCls}" id="focusPickO">O</button>
-              <button class="big-ox ${xCls}" id="focusPickX">X</button>
+              <button class="big-ox ${oCls}" id="focusPickO" ${pending ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>O</button>
+              <button class="big-ox ${xCls}" id="focusPickX" ${pending ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>X</button>
             </div>
             <div class="focus-nav">
               <button class="nav-pill" id="focusPrev">이전</button>
@@ -1239,14 +1264,15 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
         const act = el.dataset.act;
         const card = el.closest('[data-id]');
         const id = card ? card.dataset.id : null;
+        const inFeedFocus = state.settings.mode === 'focus' && !!card && !!card.closest('#feedContainer');
         if (act === 'pick' && id) {
-          handlePick(id, el.dataset.val, state.settings.mode === 'focus');
+          handlePick(id, el.dataset.val, inFeedFocus, card);
         } else if (act === 'undo-pick' && id) {
-          handleUndoPick(id, state.settings.mode === 'focus');
+          handleUndoPick(id, inFeedFocus, card);
         } else if (act === 'uncertain' && id) {
-          handleUncertain(id, state.settings.mode === 'focus');
+          handleUncertain(id, inFeedFocus, card);
         } else if (act === 'bookmark' && id) {
-          toggleBookmark(id);
+          toggleBookmark(id, inFeedFocus, card);
         } else if (act === 'sheet') {
           openThemeSheet(Number(el.dataset.ti));
         } else if (act === 'memo-toggle' && card) {
@@ -1259,38 +1285,73 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
           ss.rec[id] = Object.assign({}, getRec(id), { m: val });
           saveState();
           showToast(val ? '메모 저장됨' : '메모 삭제됨');
-          rerenderSingleCard(card, id);
+          syncCardsById(id, card);
         }
       };
     });
   }
 
-  function handlePick(id, val, isFocus) {
+  function syncCardsById(id, targetCard) {
+    const sel = `[data-id="${CSS.escape(id)}"]`;
+    const cards = new Set();
+    if (targetCard && targetCard.isConnected) cards.add(targetCard);
+    document.querySelectorAll(`#feedContainer ${sel}, #searchResults ${sel}`).forEach(c => cards.add(c));
+    cards.forEach(c => rerenderSingleCard(c, id));
+  }
+
+  function handlePick(id, val, isFocus, targetCard) {
     clearTimeout(autoNextTimer);
+    autoNextTimer = null;
     const it = getItemById(id);
     if (!it) return;
-    const already = !!sessionAnswers[id];
+    if (isPendingItem(it)) {
+      showToast('정오 보류 항목은 채점에서 제외됩니다');
+      return;
+    }
+    const existing = sessionAnswers[id];
     const ok = (val === it.a);
-    const prevRec = already ? sessionAnswers[id].prevRec : Object.assign({}, getRec(id));
-    sessionAnswers[id] = { pick: val, ok, unc: false, prevRec, counted: !already };
 
-    if (!already) {
+    if (!existing) {
+      const cur = getRec(id);
+      const prevScoring = { w: cur.w, r: cur.r, s: cur.s, u: cur.u || 0, last: cur.last };
       const ss = getSubState();
-      const r = Object.assign({}, prevRec);
+      const r = Object.assign({}, cur);
       const ds = getDailyStats();
+      const dailyDate = ds.date;
       ds.total += 1;
       if (ok) { r.r += 1; r.s += 1; r.u = 0; r.last = 'ok'; ds.right += 1; }
       else { r.w += 1; r.s = 0; r.last = 'err'; }
       ss.rec[id] = r;
+      sessionAnswers[id] = {
+        pick: val,
+        ok,
+        unc: false,
+        prevScoring,
+        counted: true,
+        dailyDate,
+        dailyDelta: { total: 1, right: ok ? 1 : 0 }
+      };
       saveState();
       renderPills();
+    } else {
+      existing.pick = val;
+      existing.ok = ok;
+      existing.unc = false;
     }
 
     if (isFocus) {
       renderFeed();
       if (ok && state.settings.autoNext && focusIdx < currentList.length - 1) {
+        const scheduledId = it.id;
         autoNextTimer = setTimeout(() => {
-          if (activeTab === 'feed' && state.settings.mode === 'focus' && focusIdx < currentList.length - 1) {
+          autoNextTimer = null;
+          if (
+            activeTab === 'feed' &&
+            state.settings.mode === 'focus' &&
+            currentList[focusIdx] &&
+            currentList[focusIdx].id === scheduledId &&
+            focusIdx < currentList.length - 1
+          ) {
             focusIdx++;
             renderFeed();
           }
@@ -1299,21 +1360,23 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     } else {
       const ds = getDailyStats();
       if (ds.total > 0) document.getElementById('feedModeLabel').textContent = `오늘 ${ds.total} · ${Math.round((ds.right / ds.total) * 100)}%`;
-      const card = document.querySelector(`#feedContainer [data-id="${CSS.escape(id)}"]`);
-      if (card) rerenderSingleCard(card, id);
+      syncCardsById(id, targetCard);
     }
   }
 
-  function handleUndoPick(id, isFocus) {
+  function handleUndoPick(id, isFocus, targetCard) {
     clearTimeout(autoNextTimer);
+    autoNextTimer = null;
     const ans = sessionAnswers[id];
     if (!ans) return;
     const ss = getSubState();
-    if (ans.prevRec) ss.rec[id] = Object.assign({}, ans.prevRec);
-    if (ans.counted) {
-      const ds = getDailyStats();
-      if (ds.total > 0) ds.total -= 1;
-      if (ans.ok && ds.right > 0) ds.right -= 1;
+    if (ans.prevScoring) {
+      const cur = getRec(id);
+      ss.rec[id] = Object.assign({}, cur, ans.prevScoring);
+    }
+    if (ans.counted && ans.dailyDelta && state.daily && state.daily.date === ans.dailyDate) {
+      state.daily.total = Math.max(0, state.daily.total - ans.dailyDelta.total);
+      state.daily.right = Math.max(0, state.daily.right - ans.dailyDelta.right);
     }
     delete sessionAnswers[id];
     saveState();
@@ -1323,13 +1386,15 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     else {
       const ds = getDailyStats();
       document.getElementById('feedModeLabel').textContent = ds.total > 0 ? `오늘 ${ds.total} · ${Math.round((ds.right / ds.total) * 100)}%` : '리스트';
-      const card = document.querySelector(`#feedContainer [data-id="${CSS.escape(id)}"]`);
-      if (card) rerenderSingleCard(card, id);
+      syncCardsById(id, targetCard);
     }
   }
 
-  function handleUncertain(id, isFocus) {
+  function handleUncertain(id, isFocus, targetCard) {
     clearTimeout(autoNextTimer);
+    autoNextTimer = null;
+    const it = getItemById(id);
+    if (isPendingItem(it)) return;
     const ss = getSubState();
     const r = Object.assign({}, getRec(id));
     r.s = 0;
@@ -1340,13 +1405,10 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     renderPills();
     showToast('애매함 표시 · 다음 회독에 재출제됩니다');
     if (isFocus) renderFeed();
-    else {
-      const card = document.querySelector(`#feedContainer [data-id="${CSS.escape(id)}"]`);
-      if (card) rerenderSingleCard(card, id);
-    }
+    else syncCardsById(id, targetCard);
   }
 
-  function toggleBookmark(id) {
+  function toggleBookmark(id, isFocus, targetCard) {
     const ss = getSubState();
     const r = Object.assign({}, getRec(id));
     r.b = r.b ? 0 : 1;
@@ -1354,11 +1416,8 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     saveState();
     renderPills();
     showToast(r.b ? '요약 목록에 저장됨' : '저장 해제됨');
-    if (state.settings.mode === 'focus') renderFeed();
-    else {
-      const card = document.querySelector(`#feedContainer [data-id="${CSS.escape(id)}"]`);
-      if (card) rerenderSingleCard(card, id);
-    }
+    if (isFocus) renderFeed();
+    else syncCardsById(id, targetCard);
   }
 
   function rerenderSingleCard(cardEl, id) {
@@ -1813,6 +1872,93 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     a.click();
     showToast('백업 저장됨');
   };
+  function isPlainObj(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function validateAndNormalizeBackup(parsed) {
+    if (!isPlainObj(parsed)) throw new Error('Invalid root');
+    if (!isPlainObj(parsed.bySub)) throw new Error('Invalid bySub');
+    if (parsed.settings !== undefined && !isPlainObj(parsed.settings)) throw new Error('Invalid settings');
+
+    const validSubIds = new Set(RAW.subjects.map(s => s.id));
+    const normBySub = {};
+    for (const [subId, entry] of Object.entries(parsed.bySub)) {
+      if (!isPlainObj(entry)) throw new Error(`Invalid channel entry: ${subId}`);
+      const scopeSet = new Set();
+      if (entry.scope !== undefined) {
+        if (!Array.isArray(entry.scope)) throw new Error(`Invalid scope: ${subId}`);
+        entry.scope.forEach(ti => {
+          if (typeof ti !== 'number' || !Number.isInteger(ti) || ti < 0) throw new Error(`Invalid theme idx: ${subId}`);
+          scopeSet.add(ti);
+        });
+      } else if (Array.isArray(entry.sets)) {
+        entry.sets.forEach(st => {
+          if (isPlainObj(st) && Array.isArray(st.themes)) {
+            st.themes.forEach(ti => {
+              if (typeof ti === 'number' && Number.isInteger(ti) && ti >= 0) scopeSet.add(ti);
+            });
+          }
+        });
+      }
+      const normRec = {};
+      if (entry.rec !== undefined) {
+        if (!isPlainObj(entry.rec)) throw new Error(`Invalid rec: ${subId}`);
+        for (const [itemId, r] of Object.entries(entry.rec)) {
+          if (!isPlainObj(r)) throw new Error(`Invalid rec item: ${itemId}`);
+          const w = Number.isInteger(r.w) && r.w >= 0 ? r.w : 0;
+          const rt = Number.isInteger(r.r) && r.r >= 0 ? r.r : 0;
+          const s = Number.isInteger(r.s) && r.s >= 0 ? r.s : 0;
+          const b = r.b ? 1 : 0;
+          const u = r.u ? 1 : 0;
+          const last = (r.last === 'ok' || r.last === 'err') ? r.last : null;
+          const m = typeof r.m === 'string' ? r.m : '';
+          normRec[itemId] = { w, r: rt, s, last, b, u, m };
+        }
+      }
+      normBySub[subId] = {
+        rec: normRec,
+        scope: Array.from(scopeSet).sort((a, b) => a - b)
+      };
+    }
+
+    const rawSet = parsed.settings || {};
+    if (rawSet.grades !== undefined && (!Array.isArray(rawSet.grades) || !rawSet.grades.every(g => typeof g === 'string'))) {
+      throw new Error('Invalid settings.grades');
+    }
+    const normSettings = Object.assign({}, DEFAULT_SETTINGS);
+    if (typeof rawSet.activeSub === 'string' && validSubIds.has(rawSet.activeSub)) normSettings.activeSub = rawSet.activeSub;
+    if (typeof rawSet.dark === 'boolean') normSettings.dark = rawSet.dark;
+    if (typeof rawSet.stealth === 'boolean') normSettings.stealth = rawSet.stealth;
+    if (rawSet.masterStreak === 2 || rawSet.masterStreak === 3) normSettings.masterStreak = rawSet.masterStreak;
+    if (rawSet.mode === 'feed' || rawSet.mode === 'focus') normSettings.mode = rawSet.mode;
+    if (typeof rawSet.hideMaster === 'boolean') normSettings.hideMaster = rawSet.hideMaster;
+    if (typeof rawSet.autoNext === 'boolean') normSettings.autoNext = rawSet.autoNext;
+    if (typeof rawSet.shuffle === 'boolean') normSettings.shuffle = rawSet.shuffle;
+    if (Array.isArray(rawSet.grades)) normSettings.grades = rawSet.grades.slice();
+    if (typeof rawSet.sobangOnly === 'boolean') normSettings.sobangOnly = rawSet.sobangOnly;
+    if (typeof rawSet.minWrong === 'number' && Number.isInteger(rawSet.minWrong) && rawSet.minWrong >= 0) {
+      normSettings.minWrong = rawSet.minWrong;
+    }
+
+    let normDaily = null;
+    if (parsed.daily !== undefined && parsed.daily !== null) {
+      if (!isPlainObj(parsed.daily)) throw new Error('Invalid daily');
+      if (
+        typeof parsed.daily.date !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(parsed.daily.date) ||
+        !Number.isInteger(parsed.daily.total) || parsed.daily.total < 0 ||
+        !Number.isInteger(parsed.daily.right) || parsed.daily.right < 0 ||
+        parsed.daily.right > parsed.daily.total
+      ) {
+        throw new Error('Invalid daily fields');
+      }
+      normDaily = { date: parsed.daily.date, total: parsed.daily.total, right: parsed.daily.right };
+    }
+
+    return { bySub: normBySub, daily: normDaily, settings: normSettings };
+  }
+
   document.getElementById('btnImportJson').onclick = () => document.getElementById('importFile').click();
   document.getElementById('importFile').onchange = (e) => {
     const file = e.target.files[0];
@@ -1821,13 +1967,27 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        state = {
-          bySub: parsed.bySub || {},
-          settings: Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {})
-        };
-        saveState(); applyTheme(); renderChannelTabs(); renderPills(); renderProfile();
+        const candidate = validateAndNormalizeBackup(parsed);
+        clearTimeout(autoNextTimer);
+        autoNextTimer = null;
+        state = candidate;
+        sessionAnswers = {};
+        customIds = null;
+        activePill = 'cumul';
+        focusIdx = 0;
+        draftThemeIds.clear();
+        saveState();
+        applyTheme();
+        renderChannelTabs();
+        computeFilteredList();
+        renderPills();
+        renderProfile();
         showToast('백업 복원 완료');
-      } catch (err) { showToast('잘못된 백업 파일입니다'); }
+      } catch (err) {
+        showToast('잘못된 백업 파일입니다 (기존 기록 유지)');
+      } finally {
+        e.target.value = '';
+      }
     };
     reader.readAsText(file);
   };
@@ -1866,6 +2026,8 @@ button { background: none; border: none; cursor: pointer; padding: 0; }
   };
 
   function switchTab(tab) {
+    clearTimeout(autoNextTimer);
+    autoNextTimer = null;
     activeTab = tab;
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + tab).classList.add('active');
